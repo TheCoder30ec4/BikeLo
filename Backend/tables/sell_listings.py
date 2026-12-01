@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 
@@ -19,4 +19,4 @@ class SellListing(Base):
     finance_hypothecation = Column(Boolean, nullable=False)
     original_rc_available = Column(Boolean, nullable=False)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

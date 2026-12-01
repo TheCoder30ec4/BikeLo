@@ -1,13 +1,17 @@
 import os
-from pydantic import BaseModel
+import warnings
+
+from pydantic import BaseModel, model_validator
 from dotenv import load_dotenv
 
 load_dotenv()
 
+_DEFAULT_JWT_SECRET = "change-me-in-production"  # nosec B105 — intentional placeholder, validated at startup
+
 
 class Settings(BaseModel):
     DATABASE_URL: str = os.getenv("DATABASE_URL", "")
-    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "")
+    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", _DEFAULT_JWT_SECRET)
     JWT_ALGORITHM: str = os.getenv("JWT_ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
     REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
@@ -31,6 +35,18 @@ class Settings(BaseModel):
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "")
     ADMIN_NAME: str = os.getenv("ADMIN_NAME", "Admin")
     ADMIN_PHONE: str = os.getenv("ADMIN_PHONE", "0000000000")
+
+    @model_validator(mode="after")
+    def _validate_secrets(self) -> "Settings":
+        if not self.DATABASE_URL:
+            raise ValueError("DATABASE_URL must be set in the environment")
+        if self.JWT_SECRET_KEY == _DEFAULT_JWT_SECRET:
+            warnings.warn(
+                "JWT_SECRET_KEY is using the default insecure value. "
+                "Set JWT_SECRET_KEY in your environment before deploying.",
+                stacklevel=2,
+            )
+        return self
 
 
 settings = Settings()

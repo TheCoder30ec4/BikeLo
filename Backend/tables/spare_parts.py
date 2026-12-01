@@ -1,6 +1,8 @@
-from datetime import datetime
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String, Boolean
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.orm import relationship
+
 from DataBase.core import Base
 
 class SparePart(Base):
@@ -16,8 +18,8 @@ class SparePart(Base):
     is_available = Column(Boolean, default=True)
     image_count = Column(Integer, default=0)
     
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     images = relationship("SparePartImage", back_populates="spare_part", cascade="all, delete-orphan")
 
@@ -27,6 +29,6 @@ class SparePartImage(Base):
     id = Column(Integer, primary_key=True, index=True)
     spare_part_id = Column(Integer, ForeignKey("spare_parts.id", ondelete="CASCADE"), nullable=False, index=True)
     url = Column(String, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     spare_part = relationship("SparePart", back_populates="images")

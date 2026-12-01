@@ -33,7 +33,7 @@ def signup(
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
-        token_type="bearer",
+        token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
     )
 
 
@@ -50,7 +50,7 @@ def login(
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
-        token_type="bearer",
+        token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
     )
 
 
@@ -66,7 +66,7 @@ def swagger_login(
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
-        token_type="bearer",
+        token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
     )
 
 
@@ -80,7 +80,7 @@ def refresh(
     return TokenResponse(
         access_token=access,
         refresh_token=refresh,
-        token_type="bearer",
+        token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
     )
 
 

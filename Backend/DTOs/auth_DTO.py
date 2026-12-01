@@ -5,10 +5,10 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class SignupRequest(BaseModel):
-    name: str
+    name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
-    phone: str
+    password: str = Field(..., min_length=8, max_length=72)
+    phone: str = Field(..., min_length=7, max_length=20)
 
 
 class LoginRequest(BaseModel):
@@ -46,7 +46,7 @@ class TokenResponse(BaseModel):
 
 class VerifyOTPRequest(BaseModel):
     email: EmailStr
-    verify_otp: str = Field(alias="verify-otp")
+    verify_otp: str = Field(..., min_length=4, max_length=10, alias="verify-otp")
 
     class Config:
         populate_by_name = True
@@ -59,8 +59,8 @@ class ForgotPasswordRequest(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     email: EmailStr
-    verify_otp: str = Field(alias="verify-otp")
-    new_password: str = Field(min_length=8, max_length=72)
+    verify_otp: str = Field(..., min_length=4, max_length=10, alias="verify-otp")
+    new_password: str = Field(..., min_length=8, max_length=72)
 
     class Config:
         populate_by_name = True

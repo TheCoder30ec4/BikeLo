@@ -1,11 +1,15 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+
+_IS_DEV = os.getenv("DEPLOYMENT", "False").lower() not in ("true", "1", "yes")
 
 
 def _configure_logging() -> None:
     """Configure application logging after the server initialises handlers."""
     fmt = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    level = logging.DEBUG if _IS_DEV else logging.INFO
     root = logging.getLogger()
     log_level = getattr(logging, settings.LOG_LEVEL, logging.INFO)
     root.setLevel(log_level)

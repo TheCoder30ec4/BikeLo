@@ -1,10 +1,10 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 class LeadCaptureRequest(BaseModel):
-    email: str
-    subject: str
-    user_html: str = Field(..., alias="UserHTML")
-    admin_html: str = Field(..., alias="AdminHTML")
+    email: EmailStr
+    subject: str = Field(..., min_length=1, max_length=200)
+    user_html: str = Field(..., alias="UserHTML", max_length=50_000)
+    admin_html: str = Field(..., alias="AdminHTML", max_length=50_000)
 
     class Config:
         populate_by_name = True

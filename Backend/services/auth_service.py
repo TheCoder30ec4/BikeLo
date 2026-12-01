@@ -90,7 +90,7 @@ class AuthService:
         now = datetime.now(timezone.utc)
         user_dict = {
             "name": data.name,
-            "email": data.email,
+            "email": data.email.lower(),
             "password": hash_password(data.password),
             "phone": data.phone,
             "role": "user",
@@ -121,7 +121,7 @@ class AuthService:
             raise
 
     def login(self, data: LoginRequest) -> tuple[str, str]:
-        user = self.user_repo.get_by_email(data.email)
+        user = self.user_repo.get_by_email(data.email.lower())
         if not user:
             raise HTTPException(status_code=401, detail="Invalid credentials")
         if not verify_password(data.password, user.password):

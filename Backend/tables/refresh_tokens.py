@@ -1,5 +1,6 @@
+from datetime import datetime, timezone
+
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean
-from datetime import datetime
 
 from DataBase.core import Base
 
@@ -12,4 +13,4 @@ class RefreshToken(Base):
     jti = Column(String(36), unique=True, nullable=False, index=True)
     expires_at = Column(DateTime, nullable=False)
     revoked = Column(Boolean, default=False, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
