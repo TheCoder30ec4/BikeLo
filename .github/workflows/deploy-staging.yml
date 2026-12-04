@@ -1,0 +1,53 @@
+name: deploy-staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: staging
+    timeout-minutes: 40
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      API_UUID: ${{ vars.COOLIFY_STAGING_API_UUID }}
+      WEB_UUID: ${{ vars.COOLIFY_STAGING_WEB_UUID }}
+      API_URL: ${{ vars.STAGING_API_URL }}
+      WEB_URL: ${{ vars.STAGING_WEB_URL }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$COOLIFY_URL" ]; then
+            echo "::notice::COOLIFY_URL is not set; Coolify not provisioned yet. Skipping staging deploy."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for v in COOLIFY_TOKEN API_UUID WEB_UUID API_URL WEB_URL; do
+            [ -n "${!v}" ] || { echo "::error::$v is not configured for environment staging"; exit 1; }
+          done
+      - name: Deploy api then web via Coolify
+        if: steps.cfg.outputs.skip != 'true'
+        run: |
+          for uuid in "$API_UUID" "$WEB_UUID"; do
+            curl -fsS -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "$COOLIFY_URL/api/v1/deploy?uuid=$uuid&force=false" >/dev/null
+            echo "deploy queued for $uuid"
+          done
+      - name: Smoke test
+        if: steps.cfg.outputs.skip != 'true'
+        run: |
+          # retries cover the build and rollout window (up to ~5 min each)
+          curl -fsS --retry 30 --retry-delay 10 --retry-all-errors "$API_URL/healthz"; echo
+          curl -fsS -o /dev/null --retry 30 --retry-delay 10 --retry-all-errors "$WEB_URL/"
+          echo "smoke ok"
