@@ -10,6 +10,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { brands, yearOptions } from "@/data/mockBikes";
+import { DEFAULT_PRICE_RANGE, PRICE_MAX } from "@/lib/catalog";
 
 interface FilterSidebarProps {
   priceRange: [number, number];
@@ -36,7 +37,7 @@ export default function FilterSidebar({
   const [maxPrice, setMaxPrice] = useState(priceRange[1].toString());
 
   const handlePriceChange = (type: "min" | "max", value: string) => {
-    const numValue = parseFloat(value) || 0;
+    const numValue = parseFloat(value) || (type === "max" ? PRICE_MAX : 0);
     if (type === "min") {
       setMinPrice(value);
       onPriceRangeChange([numValue, priceRange[1]]);
@@ -56,9 +57,9 @@ export default function FilterSidebar({
 
   const handleReset = () => {
     onSearchChange("");
-    onPriceRangeChange([0, 3]);
-    setMinPrice("0");
-    setMaxPrice("3");
+    onPriceRangeChange(DEFAULT_PRICE_RANGE);
+    setMinPrice(String(DEFAULT_PRICE_RANGE[0]));
+    setMaxPrice(String(DEFAULT_PRICE_RANGE[1]));
     onBrandsChange([]);
     onYearChange(null);
   };
@@ -92,7 +93,7 @@ export default function FilterSidebar({
         <div className="flex items-center gap-2">
           <Input
             type="number"
-            placeholder="Min"
+            placeholder="Min" aria-label="Minimum price in lakhs"
             value={minPrice}
             onChange={(e) => handlePriceChange("min", e.target.value)}
             className="bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 text-black dark:text-white h-9 text-sm rounded-lg"
@@ -102,7 +103,7 @@ export default function FilterSidebar({
           <span className="text-neutral-400 text-sm">–</span>
           <Input
             type="number"
-            placeholder="Max"
+            placeholder="Max" aria-label="Maximum price in lakhs"
             value={maxPrice}
             onChange={(e) => handlePriceChange("max", e.target.value)}
             className="bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 text-black dark:text-white h-9 text-sm rounded-lg"
@@ -113,14 +114,16 @@ export default function FilterSidebar({
         <div className="space-y-1.5 px-1">
           <input
             type="range"
-            min={0} max={3} step={0.1}
+            aria-label="Minimum price in lakhs"
+            min={0} max={PRICE_MAX} step={0.1}
             value={priceRange[0]}
             onChange={(e) => onPriceRangeChange([parseFloat(e.target.value), priceRange[1]])}
             className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#f7931e] cursor-pointer"
           />
           <input
             type="range"
-            min={0} max={3} step={0.1}
+            aria-label="Maximum price in lakhs"
+            min={0} max={PRICE_MAX} step={0.1}
             value={priceRange[1]}
             onChange={(e) => onPriceRangeChange([priceRange[0], parseFloat(e.target.value)])}
             className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#f7931e] cursor-pointer"
@@ -134,6 +137,8 @@ export default function FilterSidebar({
         <div className="flex flex-wrap gap-2 max-h-52 overflow-y-auto">
           {brands.map((brand) => (
             <button
+              type="button"
+              aria-pressed={selectedBrands.includes(brand)}
               key={brand}
               onClick={() => handleBrandToggle(brand)}
               className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide rounded-full border transition-all duration-200 ${
@@ -153,6 +158,8 @@ export default function FilterSidebar({
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f7931e]">Year</p>
         <div className="grid grid-cols-3 gap-2">
           <button
+            type="button"
+            aria-pressed={selectedYear === null}
             onClick={() => onYearChange(null)}
             className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
               selectedYear === null
@@ -164,6 +171,8 @@ export default function FilterSidebar({
           </button>
           {yearOptions.map((opt) => (
             <button
+              type="button"
+              aria-pressed={selectedYear === opt.value}
               key={opt.value}
               onClick={() => onYearChange(opt.value)}
               className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
@@ -180,6 +189,7 @@ export default function FilterSidebar({
 
       {/* Reset */}
       <button
+        type="button"
         onClick={handleReset}
         className="w-full py-3 bg-gradient-to-r from-[#f7931e] to-[#e6851a] text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-lg hover:brightness-110 active:scale-[0.98] transition-all"
         style={{ fontFamily: "'Noto Serif', serif" }}

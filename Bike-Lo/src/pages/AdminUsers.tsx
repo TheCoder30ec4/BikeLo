@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 import { listUsersApi, updateUserRoleApi } from "@/services/authService";
 import type { UserResponse } from "@/types/api";
 import { Button } from "@/components/ui/button";
@@ -8,33 +8,34 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminUsers() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [users, setUsers] = useState<UserResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || user.role !== "admin") {
-      navigate("/", { replace: true });
-      return;
-    }
-    listUsersApi()
+    const ctrl = new AbortController();
+    listUsersApi(ctrl.signal)
       .then(setUsers)
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load users"))
-      .finally(() => setLoading(false));
-  }, [user, navigate]);
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        setError(err instanceof Error ? err.message : "Could not load users.");
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
+    return () => ctrl.abort();
+  }, []);
 
   const handleRoleChange = async (userId: number, newRole: "user" | "admin") => {
     try {
       const updated = await updateUserRoleApi(userId, { role: newRole });
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to update role");
+      toast.error(err instanceof Error ? err.message : "Could not update the role.");
     }
   };
 
-  if (!user || user.role !== "admin") return null;
   if (loading) return <div className="p-8 pt-24">Loading users...</div>;
   if (error) return <div className="p-8 pt-24 text-destructive">{error}</div>;
 

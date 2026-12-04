@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
-import { loginApi, signupApi, meApi, refreshApi, setTokens, clearTokens } from "@/services/authService";
-import type { UserResponse } from "@/types/api";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from "react";
+import { loginApi, signupApi, logoutApi, meApi } from "@/services/authService";
+import { setTokens, clearTokens, getAccessToken } from "@/lib/api";
+import type { SignupResponse, UserResponse } from "@/types/api";
 
 export interface User {
   id: string;
@@ -27,69 +28,36 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (name: string, email: string, password: string, phone?: string) => Promise<{ user: User; otp?: string }>;
-  logout: () => void;
-  refreshUser: () => Promise<void>;
-  /** Optional: after OTP verification (e.g. legacy flow); refreshes user from API. */
-  verify: (email: string) => Promise<void>;
+  /** Creates an unverified account. The caller sends the user to /verify-otp. */
+  signup: (name: string, email: string, password: string, phone?: string) => Promise<SignupResponse>;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const USER_STORAGE_KEY = "bikelo_user";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const refreshUser = useCallback(async () => {
-    try {
-      const u = await meApi();
-      const next = userFromResponse(u);
-      setUser(next);
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      setUser(null);
-      localStorage.removeItem(USER_STORAGE_KEY);
-      clearTokens();
-    }
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
-    const token = localStorage.getItem("bikelo_access_token");
-    if (!token) {
+    if (!getAccessToken()) {
       Promise.resolve().then(() => {
-        setUser(null);
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       });
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
+    // fetchWithAuth already tries one refresh on 401.
     meApi()
       .then((u) => {
-        if (!cancelled) {
-          const next = userFromResponse(u);
-          setUser(next);
-          localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
-        }
+        if (!cancelled) setUser(userFromResponse(u));
       })
-      .catch(async () => {
+      .catch(() => {
         if (cancelled) return;
-        try {
-          await refreshApi();
-          const u = await meApi();
-          if (!cancelled) {
-            const next = userFromResponse(u);
-            setUser(next);
-            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
-          }
-        } catch {
-          if (!cancelled) {
-            setUser(null);
-            localStorage.removeItem(USER_STORAGE_KEY);
-            clearTokens();
-          }
-        }
+        setUser(null);
+        clearTokens();
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -99,61 +67,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const tokens = await loginApi(email, password);
-    setTokens(tokens.access_token, tokens.refresh_token); // save to localStorage
-    const u = await meApi();
-    const next = userFromResponse(u);
-    setUser(next);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
-  };
+    setTokens(tokens.access_token, tokens.refresh_token);
+    try {
+      setUser(userFromResponse(await meApi()));
+    } catch (err) {
+      clearTokens();
+      throw err;
+    }
+  }, []);
 
-  const signup = async (
-    name: string,
-    email: string,
-    password: string,
-    phone?: string
-  ): Promise<{ user: User; otp?: string }> => {
-    const tokens = await signupApi({
-      name,
-      email,
-      password,
-      phone: phone ?? "",
-    });
-    setTokens(tokens.access_token, tokens.refresh_token); // save to localStorage
-    const u = await meApi();
-    const next = userFromResponse(u);
-    setUser(next);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
-    return { user: next };
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem(USER_STORAGE_KEY);
-    clearTokens();
-  };
-
-  const verify = async (_email: string) => {
-    await refreshUser();
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        isLoading,
-        login,
-        signup,
-        logout,
-        refreshUser,
-        verify,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const signup = useCallback(
+    (name: string, email: string, password: string, phone?: string) =>
+      signupApi({ name, email, password, phone: phone ?? "" }),
+    []
   );
+
+  const logout = useCallback(async () => {
+    try {
+      await logoutApi();
+    } catch {
+      // Server-side revoke failed (offline / token already expired); still sign out locally.
+    }
+    clearTokens();
+    setUser(null);
+  }, []);
+
+  const value = useMemo<AuthContextType>(
+    () => ({ user, isAuthenticated: !!user, isLoading, login, signup, logout }),
+    [user, isLoading, login, signup, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

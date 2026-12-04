@@ -6,12 +6,11 @@ interface BikeGridProps {
   bikes: Bike[];
   wishlistedBikes: Set<string>;
   onWishlistToggle: (bikeId: string) => void;
-  onBikeClick?: (bikeId: string) => void;
 }
 
 type SortOption = "newest" | "price-asc" | "price-desc";
 
-export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, onBikeClick }: BikeGridProps) {
+export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle }: BikeGridProps) {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
 
   const sortedBikes = useMemo(() => {
@@ -42,6 +41,7 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, onB
           <div className="flex items-center gap-3">
             <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-neutral-500">Sort By</span>
             <select
+              aria-label="Sort bikes"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="bg-transparent border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-bold text-[#f7931e] focus:ring-0 focus:border-[#f7931e]/50 cursor-pointer px-3 py-1.5 outline-none"
@@ -76,7 +76,6 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, onB
               bike={bike}
               isWishlisted={wishlistedBikes.has(bike.id)}
               onWishlistToggle={onWishlistToggle}
-              onClick={() => onBikeClick && onBikeClick(bike.id)}
             />
           ))}
         </div>

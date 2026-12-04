@@ -2,38 +2,36 @@ import React from 'react';
 
 interface State {
   hasError: boolean;
-  error?: Error | null;
 }
 
-export class ErrorBoundary extends React.Component<React.PropsWithChildren<{}>, State> {
-  constructor(props: React.PropsWithChildren<{}>) {
-    super(props);
-    this.state = { hasError: false, error: null };
+export class ErrorBoundary extends React.Component<React.PropsWithChildren, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, info: any) {
-    // Log error - in production send to monitoring
-    // eslint-disable-next-line no-console
-    console.error('Uncaught error:', error, info);
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // Detail goes to the console only, never to the page.
+    console.error('Uncaught error:', error, info.componentStack);
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: 24, fontFamily: 'Inter, system-ui, Arial, sans-serif' }}>
-          <h2 style={{ color: '#DC2626' }}>Something went wrong</h2>
-          <pre style={{ whiteSpace: 'pre-wrap', color: '#333' }}>
-            {this.state.error?.message}
-          </pre>
-          <p>Please check the console for more details.</p>
+        <div role="alert" className="p-6 pt-24">
+          <h2 className="text-xl font-semibold text-destructive">Something went wrong</h2>
+          <p className="mt-2">Reload the page to try again. If it keeps happening, contact support.</p>
+          <button
+            type="button"
+            className="mt-4 rounded-md border border-border px-4 py-2"
+            onClick={() => window.location.reload()}
+          >
+            Reload page
+          </button>
         </div>
       );
     }
     return this.props.children;
   }
 }
-

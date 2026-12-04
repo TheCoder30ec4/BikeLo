@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import type { Bike } from "@/types/bike";
 
@@ -5,10 +6,9 @@ interface BikeCardProps {
   bike: Bike;
   isWishlisted: boolean;
   onWishlistToggle: (bikeId: string) => void;
-  onClick?: (bikeId: string) => void;
 }
 
-export default function BikeCard({ bike, isWishlisted, onWishlistToggle, onClick }: BikeCardProps) {
+export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeCardProps) {
   const formatPrice = (price: number) => `₹ ${price.toFixed(2)} L`;
 
   const formatKms = (kms: number) =>
@@ -16,8 +16,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle, onClick
 
   return (
     <div
-      className="group relative bg-white/5 dark:bg-neutral-900/60 border border-white/10 dark:border-neutral-800 rounded-xl overflow-hidden hover:border-[#f7931e]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_20px_50px_rgba(247,147,30,0.08)] transition-all duration-500 cursor-pointer backdrop-blur-sm"
-      onClick={() => onClick?.(bike.id)}
+      className="group relative bg-white/5 dark:bg-neutral-900/60 border border-white/10 dark:border-neutral-800 rounded-xl overflow-hidden hover:border-[#f7931e]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_20px_50px_rgba(247,147,30,0.08)] transition-all duration-500 focus-within:ring-2 focus-within:ring-[#f7931e] backdrop-blur-sm"
     >
       {/* Image */}
       <div className="aspect-[4/3] overflow-hidden relative">
@@ -47,11 +46,14 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle, onClick
 
         {/* Wishlist top-right */}
         <button
-          onClick={(e) => { e.stopPropagation(); onWishlistToggle(bike.id); }}
-          className="absolute top-3 right-3 p-2 rounded-full backdrop-blur-md bg-black/30 hover:bg-black/50 transition-colors"
+          type="button"
+          onClick={() => onWishlistToggle(bike.id)}
+          aria-pressed={isWishlisted}
+          className="absolute z-10 top-3 right-3 p-2 rounded-full backdrop-blur-md bg-black/30 hover:bg-black/50 transition-colors"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >
           <svg
+            aria-hidden="true"
             className={`w-4 h-4 ${isWishlisted ? "fill-[#f7931e] text-[#f7931e]" : "fill-none text-white"}`}
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -81,7 +83,9 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle, onClick
             className="text-lg font-bold text-black dark:text-white uppercase italic leading-tight group-hover:text-[#f7931e] transition-colors"
             style={{ fontFamily: "'Noto Serif', serif" }}
           >
-            {bike.year} {bike.brand} {bike.model}
+            <Link to={`/buy/${encodeURIComponent(bike.id)}`} className="focus:outline-none after:absolute after:inset-0">
+              {bike.year} {bike.brand} {bike.model}
+            </Link>
           </h3>
           <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
             {bike.variant}
@@ -110,9 +114,9 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle, onClick
           <span className="text-xs text-neutral-500">
             EMI <span className="text-[#f7931e] font-semibold">₹{bike.emi.toLocaleString()}/mo</span>
           </span>
-          <button className="text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 group-hover:text-[#f7931e] border border-neutral-300 dark:border-neutral-700 group-hover:border-[#f7931e]/50 px-3 py-1.5 rounded transition-all">
+          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 group-hover:text-[#f7931e] border border-neutral-300 dark:border-neutral-700 group-hover:border-[#f7931e]/50 px-3 py-1.5 rounded transition-all">
             View Details →
-          </button>
+          </span>
         </div>
       </div>
     </div>
