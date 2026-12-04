@@ -101,6 +101,6 @@ The repo is public and this host is LAN-only, so there is no self-hosted GitHub 
 
 Install: `install -m 755 deploy/autodeploy-staging.sh ~/.local/bin/2trueprice-autodeploy-staging` (re-run after changing the script).
 
-`deploy/autodeploy-staging.sh` compares `origin/develop` with the last deployed sha in `~/.local/state/2trueprice/staging.sha`; when it moved, it runs `coolify deploy uuid` for staging api + web, waits for the new api image and `/healthz`, then records the sha. Log: `~/.local/state/2trueprice/autodeploy.log`. A `flock` keeps runs from overlapping.
+`deploy/autodeploy-staging.sh` compares `origin/develop` with the last deployed sha in `~/.local/state/2trueprice/staging.sha`; when it moved, it runs `coolify deploy uuid` for staging api + web, waits until both containers run the new image and answer, then records the sha. A sha that fails is retried at most every 30 min. Log: `~/.local/state/2trueprice/autodeploy.log`. A `flock` keeps runs from overlapping.
 
 `deploy-staging.yml` and `deploy-production.yml` are `workflow_dispatch` only (they need a runner that can reach Coolify). Production deploys are run on the host after the owner's go.
