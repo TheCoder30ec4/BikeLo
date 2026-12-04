@@ -30,10 +30,11 @@ case "$TARGET" in
   production)
     DB_UUID=m5pggnldrrezje5ympzefxof; API_UUID=buzd5kdm4jirw2bjjtulnmtc
     TGT_VOLUME=2trueprice-prod-uploads
-    API_URL="" ;;
+    API_URL=http://api-prod.100.64.188.35.sslip.io ;;
   *) echo "need --target staging|production" >&2; exit 2 ;;
 esac
-P=$(echo "$TARGET" | tr '[:lower:]' '[:upper:]')
+# coolify.env prefixes: STAGING_*, PROD_*
+if [ "$TARGET" = production ]; then P=PROD; else P=STAGING; fi
 ENV_FILE="$(dirname "$0")/coolify.env"
 v() { grep -E "^$1=" "$ENV_FILE" 2>/dev/null | head -1 | cut -d= -f2- || true; }
 if [ -f "$ENV_FILE" ]; then
