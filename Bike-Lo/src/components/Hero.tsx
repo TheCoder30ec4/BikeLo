@@ -31,7 +31,7 @@ export default function Hero() {
 
       {/* Content Layer - Above Tiles */}
       <div className="container mx-auto max-w-7xl relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-10 items-center">
           {/* Left Column: Text Content and CTAs */}
           <div className="text-center lg:text-left space-y-6 lg:space-y-8">
             {/* Heading */}
@@ -182,9 +182,9 @@ export default function Hero() {
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.3, ease: 'easeInOut' }}
           >
-            <div className="relative w-full max-w-xl lg:max-w-3xl xl:max-w-4xl">
-              <div className="relative h-[300px] sm:h-[550px] lg:h-[650px] xl:h-[750px] flex items-center justify-center">
-                <BikeAssembly className="w-full h-auto max-h-full" />
+            <div className="relative w-full">
+              <div className="relative flex items-center justify-center py-4 lg:py-0">
+                <BikeAssembly className="w-full h-auto scale-110 sm:scale-115 lg:scale-125 xl:scale-[1.3] origin-center lg:origin-left" />
               </div>
             </div>
           </motion.div>
