@@ -9,8 +9,10 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 import migrate
+from alembic import command
 from DataBase.core import Base
 
+HEAD = "0002_timestamptz"
 ADMIN_URL = make_url(os.environ["TEST_DATABASE_URL"])
 
 LEGACY_DDL = """
@@ -45,7 +47,7 @@ def _diffs(engine):
 def test_fresh_db_reaches_head_without_diffs(dburl):
     migrate.migrate(dburl)
     eng = create_engine(dburl)
-    assert _version(eng) == migrate.BASELINE
+    assert _version(eng) == HEAD
     assert _diffs(eng) == []
     eng.dispose()
 
@@ -58,10 +60,30 @@ def test_legacy_db_is_stamped_and_keeps_data(dburl):
                 c.execute(text(stmt))
         c.execute(text("INSERT INTO users (name, email, phone, password_hash) VALUES ('a','a@x.com','1','h')"))
     migrate.migrate(dburl)
-    assert _version(eng) == migrate.BASELINE
+    assert _version(eng) == HEAD
     with eng.connect() as c:
         assert c.execute(text("select email, is_verified from users")).one() == ("a@x.com", False)
         assert c.execute(text("select count(*) from otp_codes")).scalar() == 0
+    eng.dispose()
+
+
+def test_timestamptz_upgrade_keeps_instant(dburl):
+    from datetime import datetime, timezone
+
+    cfg = migrate._alembic_config(dburl)
+    command.upgrade(cfg, migrate.BASELINE)
+    eng = create_engine(dburl)
+    with eng.begin() as c:
+        c.execute(text("INSERT INTO users (name, email, password, phone, role, status, is_verified, created_at) "
+                       "VALUES ('a','a@x.com','h','1','user','active',false,'2024-05-06 07:08:09')"))
+    command.upgrade(cfg, "head")
+    with eng.connect() as c:
+        got = c.execute(text("select created_at from users")).scalar()
+    assert got.tzinfo is not None
+    assert got == datetime(2024, 5, 6, 7, 8, 9, tzinfo=timezone.utc)
+    command.downgrade(cfg, migrate.BASELINE)
+    with eng.connect() as c:
+        assert c.execute(text("select created_at from users")).scalar() == datetime(2024, 5, 6, 7, 8, 9)
     eng.dispose()
 
 
@@ -69,6 +91,6 @@ def test_second_run_is_noop(dburl):
     migrate.migrate(dburl)
     migrate.migrate(dburl)
     eng = create_engine(dburl)
-    assert _version(eng) == migrate.BASELINE
+    assert _version(eng) == HEAD
     assert _diffs(eng) == []
     eng.dispose()
