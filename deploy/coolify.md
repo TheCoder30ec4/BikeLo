@@ -90,3 +90,17 @@ Environment `production` (`fycgiup91t1s24agq2dcztmf`). Both apps use branch `mai
 - web build arg `VITE_API_URL` = Tailscale prod API.
 - Not set: `ADMIN_*`, SMTP vars. Console mail is a placeholder: with `DEPLOYMENT=true` it does not log OTP bodies, so switch to `MAIL_BACKEND=smtp` (see Mailer) before real users.
 - Check: `bash deploy/prod-check.sh` (read-only).
+
+## Staging auto-deploy (local, no runner)
+
+The repo is public and this host is LAN-only, so there is no self-hosted GitHub runner: a fork PR could otherwise run code on the machine that also hosts production. Instead the owner's crontab polls GitHub (outbound only):
+
+```
+*/2 * * * * $HOME/.local/bin/2trueprice-autodeploy-staging
+```
+
+Install: `install -m 755 deploy/autodeploy-staging.sh ~/.local/bin/2trueprice-autodeploy-staging` (re-run after changing the script).
+
+`deploy/autodeploy-staging.sh` compares `origin/develop` with the last deployed sha in `~/.local/state/2trueprice/staging.sha`; when it moved, it runs `coolify deploy uuid` for staging api + web, waits for the new api image and `/healthz`, then records the sha. Log: `~/.local/state/2trueprice/autodeploy.log`. A `flock` keeps runs from overlapping.
+
+`deploy-staging.yml` and `deploy-production.yml` are `workflow_dispatch` only (they need a runner that can reach Coolify). Production deploys are run on the host after the owner's go.

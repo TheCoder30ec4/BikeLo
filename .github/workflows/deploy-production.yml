@@ -1,8 +1,10 @@
 name: deploy-production
 
+# Manual only. This machine is LAN-only and the repo is public, so no self-hosted
+# runner (fork PRs could run code on the host). Staging auto-deploys from develop via
+# deploy/autodeploy-staging.sh (user crontab); production deploys are run on the host
+# after the owner's go. See deploy/coolify.md.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
