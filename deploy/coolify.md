@@ -33,9 +33,7 @@ Staging uses the console mailer instead of real mail:
 - `MAIL_BACKEND=console`
 - `MAIL_ALLOW_CONSOLE=true` (required, otherwise startup fails when `DEPLOYMENT=true`)
 
-OTP codes appear in the Coolify API logs (`coolify app logs`). Nothing else is needed for staging mail.
-
-Caveat: with `DEPLOYMENT=true` the console mailer omits the message body, so the OTP is NOT in the logs. Real OTP delivery needs SMTP (see production below).
+With `DEPLOYMENT=true` the console mailer logs only the recipient and subject, never the body, so OTP codes are NOT in the logs. To test signup on staging, set the SMTP variables (see production below).
 
 ### Mailer (production)
 
