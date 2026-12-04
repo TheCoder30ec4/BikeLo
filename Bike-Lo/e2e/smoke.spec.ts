@@ -3,14 +3,14 @@ import { test, expect, type Page } from '@playwright/test'
 const SHOTS = 'e2e/screenshots'
 
 const bikes = [
-  { id: 1, make: 'Royal Enfield', model_name: 'Classic 350', year: 2021, km_driven: 12000, ownership: 1, price: 150000, insurance: true, is_new: false, description: null, is_ad: false, image_count: 0, created_at: '2024-01-01T00:00:00Z', updated_at: null, images: [] },
+  { id: 1, make: 'Hero', model_name: 'Roadster 350', year: 2021, km_driven: 12000, ownership: 1, price: 150000, insurance: true, is_new: false, description: null, is_ad: false, image_count: 0, created_at: '2024-01-01T00:00:00Z', updated_at: null, images: [] },
   { id: 2, make: 'Yamaha', model_name: 'MT-15', year: 2022, km_driven: 8000, ownership: 1, price: 160000, insurance: true, is_new: false, description: null, is_ad: false, image_count: 0, created_at: '2024-01-02T00:00:00Z', updated_at: null, images: [] },
 ]
 
 // Mock API calls only (fetch/xhr), never page or asset requests.
 async function mockApi(page: Page) {
   await page.route(
-    (url) => /^\/(bikes|auth|users)(\/|$)/.test(url.pathname) && url.port !== '4173',
+    (url) => url.hostname === 'api.e2e.test',
     (route) => {
       const req = route.request()
       if (!['fetch', 'xhr'].includes(req.resourceType())) return route.continue()
@@ -66,7 +66,10 @@ test.describe('reduced motion', () => {
     await page.goto('/')
     await expect(page.locator('svg [data-part]').first()).toBeAttached()
     const hidden = await page.$$eval('svg [data-part]', (els) =>
-      els.map((e) => [e.getAttribute('data-part'), getComputedStyle(e).opacity] as const).filter(([, o]) => o === '0'),
+      els
+        .map((e) => [e.getAttribute('data-part'), getComputedStyle(e).opacity] as const)
+        // blueprint layer and exhaust puffs fade out by design in the final frame
+        .filter(([p, o]) => o === '0' && !['blueprint-grid', 'dimension-lines', 'exhaust-puffs'].includes(p ?? '')),
     )
     expect(hidden).toEqual([])
   })
@@ -74,7 +77,7 @@ test.describe('reduced motion', () => {
 
 test('buy lists mocked bikes', async ({ page }) => {
   await page.goto('/buy')
-  await expect(page.getByText(/Classic 350/).first()).toBeVisible()
+  await expect(page.getByText(/Roadster 350/).first()).toBeVisible()
   await expect(page.getByText(/MT-15/).first()).toBeVisible()
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${SHOTS}/buy.png`, fullPage: true })
