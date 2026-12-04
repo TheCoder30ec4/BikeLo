@@ -36,8 +36,8 @@ export default function Profile() {
     return () => { cancelled = true; };
   }, [isAuthenticated, user, user?.id]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 

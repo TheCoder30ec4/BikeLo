@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import ForgotPasswordDialog from '@/components/ForgotPasswordDialog';
 import logoLight from '@/assets/logo-light.png';
 
 export default function Auth() {
@@ -21,6 +23,7 @@ export default function Auth() {
   const [fieldErrors, setFieldErrors] = useState<{ [k: string]: string }>({});
   const { login, signup } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -45,9 +48,16 @@ export default function Auth() {
     setIsLoading(true);
     try {
       await login(email, password);
-      navigate('/');
+      const from = (location.state as { from?: string } | null)?.from;
+      navigate(from && from.startsWith('/') ? from : '/', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to sign in');
+      const msg = err instanceof Error ? err.message : 'Could not sign in.';
+      if (/not verified/i.test(msg)) {
+        toast.info('Verify your email to continue. We sent a code to your inbox.');
+        navigate(`/verify-otp?email=${encodeURIComponent(email)}`);
+        return;
+      }
+      setError(msg);
     } finally {
       setIsLoading(false);
       setIsSubmitting(false);
@@ -75,10 +85,10 @@ export default function Auth() {
     setIsSubmitting(true);
     setIsLoading(true);
     try {
-      await signup(name, email, password, phone);
-      navigate('/');
+      await signup(name.trim(), email, password, phone);
+      navigate(`/verify-otp?email=${encodeURIComponent(email)}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create account');
+      setError(err instanceof Error ? err.message : 'Could not create your account.');
     } finally {
       setIsLoading(false);
       setIsSubmitting(false);
@@ -206,7 +216,7 @@ export default function Auth() {
             </motion.div>
 
             {/* ── Left Column: Sign In Form ── */}
-            <CardContent className="flex flex-col justify-center p-8 md:p-10 bg-[var(--card)]">
+            <CardContent className={`${isSignUp ? 'hidden md:flex' : 'flex'} flex-col justify-center p-8 md:p-10 bg-[var(--card)]`}>
               <motion.div
                 key="signin-form"
                 variants={formVariants}
@@ -226,6 +236,7 @@ export default function Auth() {
                   <AnimatePresence>
                     {error && (
                       <motion.div
+                        role="alert"
                         className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm"
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
@@ -273,9 +284,10 @@ export default function Auth() {
                   <motion.div className="text-right" variants={itemVariants}>
                     <button
                       type="button"
+                      onClick={() => setForgotOpen(true)}
                       className="text-sm text-muted-foreground hover:text-[#f7931e] transition-colors"
                     >
-                      Forgot Password?
+                      Forgot password?
                     </button>
                   </motion.div>
 
@@ -297,6 +309,7 @@ export default function Auth() {
                     Don't have an account?{' '}
                   </span>
                   <button
+                    type="button"
                     onClick={switchMode}
                     className="text-sm font-bold text-[#f7931e] hover:text-[#e6851a]"
                     style={{ fontFamily: "'Noto Serif', serif" }}
@@ -308,7 +321,7 @@ export default function Auth() {
             </CardContent>
 
             {/* ── Right Column: Sign Up Form (desktop only) ── */}
-            <CardContent className="hidden md:flex flex-col justify-center p-8 md:p-10 bg-[var(--card)]">
+            <CardContent className={`${isSignUp ? 'flex' : 'hidden md:flex'} flex-col justify-center p-8 md:p-10 bg-[var(--card)]`}>
               <motion.div
                 key="signup-form-right"
                 variants={formVariants}
@@ -332,7 +345,6 @@ export default function Auth() {
                   handleSignup={handleSignup}
                   itemVariants={itemVariants}
                   switchMode={switchMode}
-                  showMobileToggle={false}
                   fieldErrors={fieldErrors}
                 />
               </motion.div>
@@ -340,6 +352,7 @@ export default function Auth() {
           </div>
         </Card>
       </motion.div>
+      <ForgotPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} initialEmail={email} />
     </div>
   );
 }
@@ -359,9 +372,8 @@ interface SignUpFormProps {
   error: string;
   isLoading: boolean;
   handleSignup: (e: React.FormEvent) => void;
-  itemVariants: any;
+  itemVariants: Variants;
   switchMode: () => void;
-  showMobileToggle: boolean;
   fieldErrors: { [k: string]: string };
 }
 
@@ -381,7 +393,6 @@ function SignUpForm({
   handleSignup,
   itemVariants,
   switchMode,
-  showMobileToggle,
   fieldErrors,
 }: SignUpFormProps) {
   return (
@@ -398,7 +409,8 @@ function SignUpForm({
         <AnimatePresence>
           {error && (
             <motion.div
-              className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm"
+              role="alert"
+                        className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg text-sm"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -420,6 +432,9 @@ function SignUpForm({
             disabled={isLoading}
             className="h-10"
           />
+          {fieldErrors.name && (
+            <p className="text-sm text-destructive mt-1">{fieldErrors.name}</p>
+          )}
         </motion.div>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
@@ -461,7 +476,7 @@ function SignUpForm({
           <Input
             id="signup-password"
             type="password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -503,12 +518,13 @@ function SignUpForm({
         </motion.div>
       </form>
 
-      {showMobileToggle && (
-        <motion.div className="mt-5 text-center" variants={itemVariants}>
+      {(
+        <motion.div className="mt-5 text-center md:hidden" variants={itemVariants}>
           <span className="text-sm text-muted-foreground">
             Already have an account?{' '}
           </span>
           <button
+            type="button"
             onClick={switchMode}
             className="text-sm font-bold text-[#f7931e] hover:text-[#e6851a]"
             style={{ fontFamily: "'Noto Serif', serif" }}

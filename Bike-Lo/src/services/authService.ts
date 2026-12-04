@@ -1,12 +1,8 @@
-import {
-  API_BASE,
-  fetchWithAuth,
-  getRefreshToken,
-  setTokens,
-  clearTokens,
-} from "@/lib/api";
+import { API_BASE, fetchWithAuth, getRefreshToken, parseJson } from "@/lib/api";
 import type {
   SignupRequest,
+  SignupResponse,
+  MessageResponse,
   TokenResponse,
   UserResponse,
   UpdateRoleRequest,
@@ -16,95 +12,60 @@ import type {
 
 export type { SignupRequest, TokenResponse, UserResponse };
 
-async function parseJson<T = unknown>(res: Response): Promise<T> {
-  const text = await res.text();
-  let data: T;
-  try {
-    data = text ? (JSON.parse(text) as T) : ({} as T);
-  } catch {
-    throw new Error(text || res.statusText || "Invalid response");
-  }
-  if (!res.ok) {
-    const msg = (data as any)?.detail ?? (data as any)?.message ?? text;
-    throw new Error(Array.isArray(msg) ? msg.map((e: any) => e.msg || e).join(", ") : String(msg));
-  }
-  return data;
-}
-
-export async function signupApi(payload: SignupRequest): Promise<TokenResponse> {
-  const res = await fetch(`${API_BASE}/auth/signup`, {
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      name: payload.name,
-      email: payload.email,
-      password: payload.password,
-      phone: payload.phone ?? "",
-      role: payload.role ?? "user",
-      status: payload.status ?? "active",
-    }),
+    body: JSON.stringify(body),
   });
-  return parseJson<TokenResponse>(res);
+  return parseJson<T>(res);
 }
 
-export async function loginApi(email: string, password: string): Promise<TokenResponse> {
-  const res = await fetch(`${API_BASE}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+/** Creates an unverified account; the user then verifies the emailed OTP. */
+export function signupApi(payload: SignupRequest): Promise<SignupResponse> {
+  return postJson("/auth/signup", {
+    name: payload.name,
+    email: payload.email,
+    password: payload.password,
+    phone: payload.phone ?? "",
   });
-  return parseJson<TokenResponse>(res);
 }
 
-export async function refreshApi(): Promise<TokenResponse> {
+export function loginApi(email: string, password: string): Promise<TokenResponse> {
+  return postJson("/auth/login", { email, password });
+}
+
+/** Revokes the refresh token server-side (204). Callers clear local tokens afterwards. */
+export async function logoutApi(): Promise<void> {
   const refresh = getRefreshToken();
-  if (!refresh) throw new Error("No refresh token");
-  const res = await fetch(`${API_BASE}/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: refresh }),
-  });
-  const data = await parseJson<TokenResponse>(res);
-  setTokens(data.access_token, data.refresh_token);
-  return data;
+  if (!refresh) return;
+  await postJson("/auth/logout", { refresh_token: refresh });
 }
 
 export async function meApi(): Promise<UserResponse> {
-  const res = await fetchWithAuth("/auth/me");
-  if (res.status === 401) throw new Error("Unauthorized");
+  const res = await fetchWithAuth("/auth/me", {}, { redirect: false });
   return parseJson<UserResponse>(res);
 }
 
-export async function forgotPasswordApi(payload: ForgotPasswordRequest): Promise<unknown> {
-  const res = await fetch(`${API_BASE}/auth/forgot-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  return parseJson(res);
+/** The OTP field is named "verify-otp" on the wire (contract alias). */
+export function verifyOtpApi(email: string, otp: string): Promise<MessageResponse> {
+  return postJson("/auth/verify-otp", { email, "verify-otp": otp });
 }
 
-export async function resetPasswordApi(payload: ResetPasswordRequest): Promise<unknown> {
-  const res = await fetch(`${API_BASE}/auth/reset-password`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  return parseJson(res);
+export function resendOtpApi(email: string): Promise<MessageResponse> {
+  return postJson("/auth/resend-otp", { email });
 }
 
-export async function listUsersApi(): Promise<UserResponse[]> {
-  const res = await fetchWithAuth("/auth/admin/users");
-  if (!res.ok) {
-    const text = await res.text();
-    let detail: unknown;
-    try {
-      detail = text ? JSON.parse(text) : {};
-    } catch {
-      throw new Error(text || "Failed to list users");
-    }
-    throw new Error((detail as any)?.detail ?? text);
-  }
+export function forgotPasswordApi(payload: ForgotPasswordRequest): Promise<MessageResponse> {
+  return postJson("/auth/forgot-password", payload);
+}
+
+export function resetPasswordApi(payload: ResetPasswordRequest): Promise<MessageResponse> {
+  return postJson("/auth/reset-password", payload);
+}
+
+export async function listUsersApi(signal?: AbortSignal): Promise<UserResponse[]> {
+  const res = await fetchWithAuth("/auth/admin/users", { signal });
   return parseJson<UserResponse[]>(res);
 }
 
@@ -114,29 +75,5 @@ export async function updateUserRoleApi(userId: number, payload: UpdateRoleReque
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) {
-    const text = await res.text();
-    let detail: unknown;
-    try {
-      detail = text ? JSON.parse(text) : {};
-    } catch {
-      throw new Error(text || "Failed to update role");
-    }
-    throw new Error((detail as any)?.detail ?? text);
-  }
   return parseJson<UserResponse>(res);
-}
-
-export { getRefreshToken, setTokens, clearTokens };
-
-/** Legacy/optional: verify OTP via external webhook (used by VerifyOTP page). */
-export async function verifyOtpApi(email: string, otp: string): Promise<string> {
-  const res = await fetch("https://n8n.ch-varun.xyz/webhook/verify-otp", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, otp }),
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(text || "OTP verification failed");
-  return text;
 }

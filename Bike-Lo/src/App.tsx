@@ -19,7 +19,8 @@ import Admin from '@/pages/Admin'
 import AdminAddBike from '@/pages/AdminAddBike'
 import AdminUsers from '@/pages/AdminUsers'
 import BikeDetails from '@/pages/BikeDetails'
-import '@/App.css'
+import NotFound from '@/pages/NotFound'
+import { RequireAuth, RequireAdmin } from '@/components/RouteGuards'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 
 function App() {
@@ -39,17 +40,18 @@ function App() {
                 <Route path="/login" element={<Auth />} />
                 <Route path="/signup" element={<Auth />} />
                 <Route path="/verify-otp" element={<VerifyOTP />} />
-                <Route path="/profile" element={<Profile />} />
+                <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
                 <Route path="/bikes" element={<Bikes />} />
                 <Route path="/buy" element={<Buy />} />
                 <Route path="/sell" element={<Sell />} />
                 <Route path="/service" element={<Service />} />
                 <Route path="/parts" element={<Parts />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/admin/add-bike" element={<AdminAddBike />} />
-                <Route path="/admin/users" element={<AdminUsers />} />
+                <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
+                <Route path="/admin/add-bike" element={<RequireAdmin><AdminAddBike /></RequireAdmin>} />
+                <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
                 <Route path="/buy/:id" element={<BikeDetails />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </ErrorBoundary>
           </main>

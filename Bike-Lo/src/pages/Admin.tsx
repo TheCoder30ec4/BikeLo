@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -7,16 +6,7 @@ export default function Admin() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!user) return;
-    if (user.role !== 'admin') {
-      navigate('/', { replace: true });
-    }
-  }, [user, navigate]);
-
-  if (!user || user.role !== 'admin') {
-    return null;
-  }
+  if (!user) return null;
 
   return (
     <div className="min-h-screen px-4 py-20">
