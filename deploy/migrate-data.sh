@@ -29,7 +29,7 @@ case "$TARGET" in
     API_URL=http://api-staging.100.64.188.35.sslip.io ;;
   production)
     DB_UUID=m5pggnldrrezje5ympzefxof; API_UUID=buzd5kdm4jirw2bjjtulnmtc
-    TGT_VOLUME=2trueprice-prod-uploads
+    TGT_VOLUME=buzd5kdm4jirw2bjjtulnmtc-2trueprice-prod-uploads
     API_URL=http://api-prod.100.64.188.35.sslip.io ;;
   *) echo "need --target staging|production" >&2; exit 2 ;;
 esac
@@ -44,6 +44,10 @@ if [ -f "$ENV_FILE" ]; then
   if [ -z "$API_URL" ]; then API_URL=$(v "${P}_API_URL"); fi
 fi
 [ -n "$API_URL" ] || { echo "no API URL for $TARGET (set ${P}_API_URL in coolify.env)" >&2; exit 2; }
+# Coolify creates the uploads volume on first deploy; refuse rather than let docker auto-create a wrong one.
+for vol in "$SRC_VOLUME" "$TGT_VOLUME"; do
+  docker volume inspect "$vol" >/dev/null 2>&1 || { echo "volume $vol not found (deploy the target app once first)" >&2; exit 2; }
+done
 if [ "$YES" -eq 0 ] && [ "$CHECK" -eq 0 ]; then
   echo "refusing: pass --yes to copy (destroys target data) or --check" >&2; exit 2
 fi
