@@ -10,6 +10,8 @@ interface SellFormProps {
   onSuccess?: () => void;
 }
 
+const currentYear = new Date().getFullYear();
+
 export default function SellForm({ onSuccess }: SellFormProps) {
   const [vehicleType, setVehicleType] = useState<"new" | "existing">("existing");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,8 +57,8 @@ export default function SellForm({ onSuccess }: SellFormProps) {
     setIsSubmitting(true);
     try {
       const yearNum = parseInt(formData.year, 10);
-      if (Number.isNaN(yearNum) || yearNum < 1900 || yearNum > 2100) {
-        setError("Enter a valid year (1900–2100).");
+      if (Number.isNaN(yearNum) || yearNum < 1900 || yearNum > currentYear) {
+        setError(`Enter a valid year between 1900 and ${currentYear}.`);
         return;
       }
       const fd = new FormData();
@@ -71,14 +73,22 @@ export default function SellForm({ onSuccess }: SellFormProps) {
           setError("Ex-showroom price is required for new vehicles.");
           return;
         }
+        if (!invoiceFile) {
+          setError("Upload the invoice (PDF, JPG or PNG).");
+          return;
+        }
         fd.append("ex_showroom", formData.exShowroom);
-        if (invoiceFile) fd.append("invoice", invoiceFile);
+        fd.append("invoice", invoiceFile);
       } else {
         if (vehicleType === "existing" && !formData.registrationNumber.trim()) {
           setError("Registration number is required for used vehicles.");
           return;
         }
-        if (rcFile) fd.append("rc_card", rcFile);
+        if (!rcFile) {
+          setError("Upload the RC card (PDF, JPG or PNG).");
+          return;
+        }
+        fd.append("rc_card", rcFile);
       }
 
       await submitSellBike(fd);
@@ -108,7 +118,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+            <div role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
               {error}
             </div>
           )}
@@ -175,7 +185,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                   id="year"
                   type="number"
                   min="1990"
-                  max="2025"
+                  max={currentYear}
                   placeholder="YYYY"
                   value={formData.year}
                   onChange={(e) => handleInputChange("year", e.target.value)}
@@ -217,7 +227,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                 </div>
                 <div>
                   <Label className="text-sm text-gray-700 dark:text-gray-300 mb-2 block">Upload Invoice</Label>
-                  <label className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
+                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-emerald-500 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <p className="mb-2 text-sm text-gray-500">
                         <span className="font-semibold">Click to upload</span> PDF, JPG or PNG (MAX. 10MB)
@@ -226,10 +236,9 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                     </div>
                     <input
                       type="file"
-                      className="hidden"
+                      className="sr-only"
                       accept=".pdf,.jpg,.jpeg,.png"
                       onChange={(e) => handleInvoiceFileChange(e.target.files?.[0] || null)}
-                      required
                     />
                   </label>
                 </div>
@@ -253,7 +262,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                 </div>
                 <div>
                   <Label className="text-sm text-gray-700 dark:text-gray-300 mb-2 block">Upload RC Card (Smart Card)</Label>
-                  <label className="relative flex flex-col items-center justify-center w-full h-32 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
+                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-emerald-500 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                       <p className="mb-2 text-sm text-gray-500">
                         <span className="font-semibold">Click to upload</span> PDF, JPG or PNG (MAX. 10MB)
@@ -262,10 +271,9 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                     </div>
                     <input
                       type="file"
-                      className="hidden"
+                      className="sr-only"
                       accept=".pdf,.jpg,.jpeg,.png"
                       onChange={(e) => handleRcFileChange(e.target.files?.[0] || null)}
-                      required
                     />
                   </label>
                 </div>

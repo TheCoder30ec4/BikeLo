@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   NavigationMenu,
@@ -23,32 +23,30 @@ import {
 export default function Navbar() {
   const location = useLocation();
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollY = useRef(0);
   const { resolvedTheme, setTheme } = useTheme();
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      const last = lastScrollY.current;
 
       // Show navbar when scrolling up or at top
-      if (currentScrollY < lastScrollY || currentScrollY < 10) {
+      if (currentScrollY < last || currentScrollY < 10) {
         setIsVisible(true);
       }
       // Hide navbar when scrolling down (after 100px)
-      else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+      else if (currentScrollY > last && currentScrollY > 100) {
         setIsVisible(false);
       }
 
-      setLastScrollY(currentScrollY);
+      lastScrollY.current = currentScrollY;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [lastScrollY]);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const isActive = (path: string) => location.pathname === path;
 

@@ -12,7 +12,7 @@ const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: 30 }, (_, i) => currentYear - i);
 
 export default function Sell() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const [model, setModel] = useState("");
   const [year, setYear] = useState<number | "">("");
@@ -66,6 +66,8 @@ export default function Sell() {
     }
   };
 
+  if (isLoading) return null;
+
   if (!isAuthenticated || !user) {
     return (
       <div className="pt-16 min-h-screen flex items-center justify-center px-4">
@@ -111,7 +113,7 @@ export default function Sell() {
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {error && (
-                  <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+                  <div role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
                     {error}
                   </div>
                 )}
@@ -200,6 +202,12 @@ export default function Sell() {
                     type="button"
                     variant="outline"
                     onClick={() => {
+                      setModel("");
+                      setYear("");
+                      setNoOfOwners(1);
+                      setInsuranceAvailable("no");
+                      setFinanceHypothecation("no");
+                      setOriginalRcAvailable("no");
                       setError(null);
                       setSuccess(false);
                     }}
