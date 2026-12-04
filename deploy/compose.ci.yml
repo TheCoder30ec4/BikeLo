@@ -15,7 +15,8 @@ services:
   api:
     build: ../Backend
     environment:
-      DATABASE_URL: postgresql://ci:ci@db:5432/ci
+      DATABASE_URL: postgresql://ci@db:5432/ci
+      PGPASSWORD: ci  # read by libpq; keeps the dummy password out of the URL
       JWT_SECRET_KEY: ci-secret-not-for-prod-0123456789abcdef
       DEPLOYMENT: "false"
     depends_on:
