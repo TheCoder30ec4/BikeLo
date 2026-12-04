@@ -6,6 +6,8 @@ export const API = 'http://api.e2e.test'
 
 export default defineConfig({
   testDir: './e2e',
+  // *.e2e.ts keeps these out of Vitest's default *.test/*.spec glob
+  testMatch: '**/*.e2e.ts',
   outputDir: './e2e/.results',
   reporter: [['list']],
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
