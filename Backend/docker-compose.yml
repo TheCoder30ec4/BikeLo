@@ -1,18 +1,14 @@
-version: "3.9"
-
 services:
 
   postgres:
     image: postgres:16
     restart: always
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: bikelo
+      POSTGRES_USER: ${POSTGRES_USER:-bikelo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-bikelo}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
     networks:
       - bikelo-network
 
@@ -22,7 +18,7 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/bikelo
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-bikelo}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-bikelo}
     command: >
       /bin/sh -c "
       uv run python migrate.py &&
@@ -39,7 +35,7 @@ services:
       - bikelo-network
 
   nginx:
-    image: nginx:latest
+    image: nginx:1.27-alpine
     restart: always
     depends_on:
       - backend
@@ -51,9 +47,11 @@ services:
       - bikelo-network
 
   cloudflared:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2025.1.0
     restart: always
-    command: tunnel run --token eyJhIjoiNjQ5ZDdlOTc2NDE0MzNkMmQyMzk3YWJmN2JjZDQzOGEiLCJzIjoiL0cvNlorenVxY3E1T3Z6N0VxbHJMMmZ4c1E2ZVVUaWJXaXhPMGZkTmw4Zz0iLCJ0IjoiNDY2ZDg1ZDYtYTU2NS00MTRiLThkMjItYmQzMWIxYmE0OWEzIn0=
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
     depends_on:
       - nginx
     networks:

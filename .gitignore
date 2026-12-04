@@ -14,3 +14,5 @@ nginx/key.pem
 .claude/orchestrator/
 .claude/agents/orch-*
 .DS_Store
+aws_lambda_functions/**/build/
+*.zip
