@@ -1,32 +1,38 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
 from DataBase.core import get_db
 from DTOs.bike_DTO import BikeResponse, UpdateBikeRequest
-from dependencies.auth import CurrentUser, RequireAdmin
+from dependencies.auth import RequireAdmin
 from services.bike_service import BikeService
+from utils.rate_limit import limiter
 
 router = APIRouter(prefix="/bikes", tags=["bikes"])
 
 
 @router.get("/", response_model=list[BikeResponse])
+@limiter.limit("120/minute")
 def list_bikes(
-    _: CurrentUser,
+    request: Request,
     db: Session = Depends(get_db),
 ) -> list[BikeResponse]:
-    """
-    List all bikes with full details (make, model, year, price, images, etc.).
-    Accessible by authenticated users and admins.
-    """
-    service = BikeService(db)
-    return service.list_bikes()
+    """Public bike catalog (ads included; client filters)."""
+    return BikeService(db).list_bikes()
 
 
-
+@router.get("/{bike_id}", response_model=BikeResponse)
+@limiter.limit("120/minute")
+def get_bike(
+    request: Request,
+    bike_id: int,
+    db: Session = Depends(get_db),
+) -> BikeResponse:
+    """Public: one bike, 404 if missing."""
+    return BikeService(db).get_bike(bike_id)
 
 
 @router.post("/", response_model=BikeResponse)
-async def create_bike_with_images(
+def create_bike_with_images(
     _: RequireAdmin,
     db: Session = Depends(get_db),
     make: str = Form(""),
@@ -84,7 +90,7 @@ async def create_bike_with_images(
         "is_ad": is_ad_bool,
     }
     service = BikeService(db)
-    return await service.create_bike_with_uploads(bike_data, files)
+    return service.create_bike_with_uploads(bike_data, files)
 
 
 @router.put("/{bike_id}", response_model=BikeResponse)

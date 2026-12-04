@@ -1,23 +1,25 @@
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy.orm import Session
 from DataBase.core import get_db
 from DTOs.spare_part_DTO import SparePartResponse
-from dependencies.auth import CurrentUser, RequireAdmin
+from dependencies.auth import RequireAdmin
 from services.spare_part_service import SparePartService
+from utils.rate_limit import limiter
 
 router = APIRouter(prefix="/spare-parts", tags=["spare-parts"])
 
 @router.get("/", response_model=list[SparePartResponse])
+@limiter.limit("120/minute")
 def list_spare_parts(
-    _: CurrentUser,
+    request: Request,
     db: Session = Depends(get_db),
 ) -> list[SparePartResponse]:
-    """List all spare parts. Accessible by any logged-in user."""
+    """Public spare-parts catalog."""
     service = SparePartService(db)
     return service.list_parts()
 
 @router.post("/", response_model=SparePartResponse)
-async def create_spare_part(
+def create_spare_part(
     _: RequireAdmin,
     db: Session = Depends(get_db),
     name: str = Form(...),
@@ -47,10 +49,10 @@ async def create_spare_part(
     }
     
     service = SparePartService(db)
-    return await service.create_with_uploads(data, files)
+    return service.create_with_uploads(data, files)
 
 @router.put("/{part_id}", response_model=SparePartResponse)
-async def update_spare_part(
+def update_spare_part(
     part_id: int,
     _: RequireAdmin,
     db: Session = Depends(get_db),
@@ -81,7 +83,7 @@ async def update_spare_part(
         data["is_available"] = is_available.lower() in ("true", "1", "on", "yes")
     
     service = SparePartService(db)
-    return await service.update_part(part_id, data, files)
+    return service.update_part(part_id, data, files)
 
 @router.delete("/{part_id}", status_code=204)
 def delete_spare_part(

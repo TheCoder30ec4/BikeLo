@@ -1,3 +1,4 @@
+import logging
 import uuid
 from pathlib import Path
 
@@ -5,18 +6,51 @@ from fastapi import HTTPException, UploadFile
 
 from config import settings
 
+logger = logging.getLogger(__name__)
+
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 ALLOWED_DOC_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+CHUNK = 64 * 1024
+
+# detected type -> canonical extension
+IMAGE_TYPES = {"jpeg": ".jpg", "png": ".png", "webp": ".webp"}
+DOC_TYPES = {"pdf": ".pdf", "jpeg": ".jpg", "png": ".png"}
 
 
-async def _read_and_reset(file: UploadFile) -> bytes:
-    content = await file.read()
-    await file.seek(0)
-    return content
+def sniff(head: bytes) -> str | None:
+    """Detect file type from magic bytes."""
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "webp"
+    if head.startswith(b"%PDF-"):
+        return "pdf"
+    return None
 
 
-async def validate_image_uploads(
+def _check(file: UploadFile, allowed: dict[str, str], label: str) -> str:
+    """Stream the file in chunks, enforce size cap and magic bytes. Returns canonical extension. Rewinds."""
+    src = file.file
+    src.seek(0)
+    head = b""
+    total = 0
+    while chunk := src.read(CHUNK):
+        if not head:
+            head = chunk[:16]
+        total += len(chunk)
+        if total > MAX_FILE_SIZE:
+            raise HTTPException(status_code=413, detail=f"{label} exceeds the 10 MB limit")
+    src.seek(0)
+    kind = sniff(head)
+    if kind not in allowed:
+        raise HTTPException(status_code=415, detail=f"Unsupported file type for {label}")
+    return allowed[kind]
+
+
+def validate_image_uploads(
     files: list[UploadFile],
     *,
     max_files: int,
@@ -29,12 +63,9 @@ async def validate_image_uploads(
     for file in files:
         if not file.filename:
             continue
-        ext = Path(file.filename).suffix.lower()
-        if ext not in ALLOWED_IMAGE_EXTENSIONS:
-            raise HTTPException(status_code=422, detail=f"Unsupported image format for {file.filename}")
-        content = await _read_and_reset(file)
-        if len(content) > MAX_FILE_SIZE:
-            raise HTTPException(status_code=422, detail=f"{file.filename} exceeds the 10 MB limit")
+        if Path(file.filename).suffix.lower() not in ALLOWED_IMAGE_EXTENSIONS:
+            raise HTTPException(status_code=415, detail=f"Unsupported image format for {file.filename}")
+        _check(file, IMAGE_TYPES, file.filename)
         validated_files.append(file)
 
     if exact_files is not None and len(validated_files) != exact_files:
@@ -43,102 +74,86 @@ async def validate_image_uploads(
     return validated_files
 
 
-async def validate_document_upload(file: UploadFile, *, label: str) -> UploadFile:
-    ext = Path(file.filename or "").suffix.lower()
-    if ext not in ALLOWED_DOC_EXTENSIONS:
-        raise HTTPException(status_code=422, detail=f"Unsupported file format for {label}")
-    content = await _read_and_reset(file)
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=422, detail=f"{label} exceeds the 10 MB limit")
+def validate_document_upload(file: UploadFile, *, label: str) -> UploadFile:
+    if Path(file.filename or "").suffix.lower() not in ALLOWED_DOC_EXTENSIONS:
+        raise HTTPException(status_code=415, detail=f"Unsupported file format for {label}")
+    _check(file, DOC_TYPES, label)
     return file
 
 
+def _save(file: UploadFile, dest_dir: Path, prefix: str, allowed: dict[str, str]) -> str:
+    """Write an upload in chunks; extension comes from magic bytes, not the client name."""
+    ext = _check(file, allowed, file.filename or "file")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{prefix}{uuid.uuid4().hex}{ext}"
+    with open(dest_dir / filename, "wb") as out:
+        while chunk := file.file.read(CHUNK):
+            out.write(chunk)
+    file.file.seek(0)
+    return filename
 
-async def save_bike_images(files: list[UploadFile], bike_id: int) -> list[str]:
-    if not files:
-        return []
 
+def save_bike_images(files: list[UploadFile], bike_id: int) -> list[str]:
     base = Path(settings.UPLOAD_DIR) / "bikes" / str(bike_id)
-    base.mkdir(parents=True, exist_ok=True)
-    urls = []
-
-    for f in files:
-        if not f.filename:
-            continue
-        ext = Path(f.filename).suffix.lower()
-        content = await _read_and_reset(f)
-        filename = f"{uuid.uuid4().hex}{ext}"
-        (base / filename).write_bytes(content)
-        urls.append(f"/static/bikes/{bike_id}/{filename}")
-
-    return urls
+    return [f"/static/bikes/{bike_id}/{_save(f, base, '', IMAGE_TYPES)}" for f in files if f.filename]
 
 
-async def save_spare_part_images(files: list[UploadFile], part_id: int) -> list[str]:
-    if not files:
-        return []
-
+def save_spare_part_images(files: list[UploadFile], part_id: int) -> list[str]:
     base = Path(settings.UPLOAD_DIR) / "spare_parts" / str(part_id)
-    base.mkdir(parents=True, exist_ok=True)
-    urls = []
-
-    for f in files:
-        if not f.filename:
-            continue
-        ext = Path(f.filename).suffix.lower()
-        content = await _read_and_reset(f)
-        filename = f"{uuid.uuid4().hex}{ext}"
-        (base / filename).write_bytes(content)
-        urls.append(f"/static/spare_parts/{part_id}/{filename}")
-
-    return urls
+    return [f"/static/spare_parts/{part_id}/{_save(f, base, '', IMAGE_TYPES)}" for f in files if f.filename]
 
 
-async def save_sell_bike_document(
-    file: UploadFile | None,
-    sell_bike_id: int,
-    prefix: str,
-) -> str | None:
+# kind -> on-disk filename prefix
+SELL_BIKE_DOC_PREFIX = {"invoice": "invoice_", "rc_card": "rc_"}
+
+
+def save_sell_bike_document(file: UploadFile | None, sell_bike_id: int, kind: str) -> str | None:
+    """Store under UPLOAD_DIR/sell_bikes (never mounted). Returns the protected API path."""
     if not file or not file.filename:
         return None
-    ext = Path(file.filename).suffix.lower()
-    content = await _read_and_reset(file)
     base = Path(settings.UPLOAD_DIR) / "sell_bikes" / str(sell_bike_id)
-    base.mkdir(parents=True, exist_ok=True)
-    filename = f"{prefix}{uuid.uuid4().hex}{ext}"
-    (base / filename).write_bytes(content)
-    return f"/static/sell_bikes/{sell_bike_id}/{filename}"
+    _save(file, base, SELL_BIKE_DOC_PREFIX[kind], DOC_TYPES)
+    return f"/sell-bikes/{sell_bike_id}/documents/{kind}"
+
+
+def find_sell_bike_document(sell_bike_id: int, kind: str) -> Path | None:
+    folder = Path(settings.UPLOAD_DIR) / "sell_bikes" / str(int(sell_bike_id))
+    if not folder.is_dir():
+        return None
+    return next(iter(sorted(folder.glob(f"{SELL_BIKE_DOC_PREFIX[kind]}*"))), None)
+
+
+def _rm_folder(folder: Path) -> None:
+    try:
+        if folder.exists():
+            for p in folder.iterdir():
+                p.unlink(missing_ok=True)
+            folder.rmdir()
+    except OSError:
+        logger.exception("Failed to remove upload folder %s", folder)
 
 
 def delete_bike_upload_folder(bike_id: int) -> None:
-    folder = Path(settings.UPLOAD_DIR) / "bikes" / str(bike_id)
-    if folder.exists():
-        for p in folder.iterdir():
-            p.unlink(missing_ok=True)
-        folder.rmdir()
+    _rm_folder(Path(settings.UPLOAD_DIR) / "bikes" / str(bike_id))
 
 
 def delete_spare_part_upload_folder(part_id: int) -> None:
-    folder = Path(settings.UPLOAD_DIR) / "spare_parts" / str(part_id)
-    if folder.exists():
-        for p in folder.iterdir():
-            p.unlink(missing_ok=True)
-        folder.rmdir()
+    _rm_folder(Path(settings.UPLOAD_DIR) / "spare_parts" / str(part_id))
 
 
 def delete_sell_bike_upload_folder(sell_bike_id: int) -> None:
-    folder = Path(settings.UPLOAD_DIR) / "sell_bikes" / str(sell_bike_id)
-    if folder.exists():
-        for p in folder.iterdir():
-            p.unlink(missing_ok=True)
-        folder.rmdir()
+    _rm_folder(Path(settings.UPLOAD_DIR) / "sell_bikes" / str(sell_bike_id))
 
 
 def delete_files_for_urls(urls: list[str]) -> None:
+    root = Path(settings.UPLOAD_DIR).resolve()
     for url in urls:
         if not url.startswith("/static/"):
             continue
-        relative_path = url.removeprefix("/static/")
-        path = Path(settings.UPLOAD_DIR) / relative_path
-        if path.exists():
+        path = (Path(settings.UPLOAD_DIR) / url.removeprefix("/static/")).resolve()
+        if root not in path.parents:
+            continue
+        try:
             path.unlink(missing_ok=True)
+        except OSError:
+            logger.exception("Failed to delete %s", path)
