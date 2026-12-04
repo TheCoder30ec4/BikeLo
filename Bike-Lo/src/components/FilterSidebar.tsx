@@ -23,6 +23,13 @@ interface FilterSidebarProps {
   onSearchChange: (query: string) => void;
 }
 
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red";
+const chipBase = `min-h-9 rounded-full border px-3 text-sm font-semibold transition-colors motion-reduce:transition-none ${focusRing}`;
+const chipOn = "border-brand-red bg-brand-red text-white";
+const chipOff = "border-line bg-white text-brand-charcoal hover:border-brand-red hover:text-brand-red";
+const labelClass = "text-sm font-bold text-brand-ink";
+
 export default function FilterSidebar({
   priceRange,
   onPriceRangeChange,
@@ -64,88 +71,87 @@ export default function FilterSidebar({
     onYearChange(null);
   };
 
-  const FilterContent = (
+  // Rendered in both the desktop aside and the mobile sheet; only one is visible at a time,
+  // so ids are suffixed per surface.
+  const filterContent = (idp: string) => (
     <div className="space-y-7">
-      {/* Search */}
       <div className="space-y-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Search</p>
-        <div className="relative group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-[#E10600] transition-colors" />
+        <label htmlFor={`${idp}-search`} className={labelClass}>
+          Search
+        </label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
           <Input
-            id="search"
+            id={`${idp}-search`}
             type="text"
-            placeholder="Brand or Model..."
+            placeholder="Brand or model"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9 bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 focus:border-[#E10600]/50 focus:ring-[#E10600]/20 text-black dark:text-white placeholder:text-neutral-400 rounded-lg h-10"
+            className="h-11 rounded-lg border-line bg-white pl-9"
           />
         </div>
       </div>
 
-      {/* Price Range */}
       <div className="space-y-3">
-        <div className="flex justify-between items-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Price Range</p>
-          <span className="text-[10px] font-mono text-neutral-400">
-            ₹{priceRange[0].toFixed(1)}L – ₹{priceRange[1].toFixed(1)}L
+        <div className="flex items-center justify-between">
+          <p className={labelClass}>Price range</p>
+          <span className="text-sm text-ink-muted">
+            ₹{priceRange[0].toFixed(1)}L to ₹{priceRange[1].toFixed(1)}L
           </span>
         </div>
         <div className="flex items-center gap-2">
           <Input
             type="number"
-            placeholder="Min" aria-label="Minimum price in lakhs"
+            placeholder="Min"
+            aria-label="Minimum price in lakhs"
             value={minPrice}
             onChange={(e) => handlePriceChange("min", e.target.value)}
-            className="bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 text-black dark:text-white h-9 text-sm rounded-lg"
+            className="h-11 rounded-lg border-line bg-white text-sm"
             min={0}
             step={0.1}
           />
-          <span className="text-neutral-400 text-sm">–</span>
+          <span className="text-ink-muted" aria-hidden="true">to</span>
           <Input
             type="number"
-            placeholder="Max" aria-label="Maximum price in lakhs"
+            placeholder="Max"
+            aria-label="Maximum price in lakhs"
             value={maxPrice}
             onChange={(e) => handlePriceChange("max", e.target.value)}
-            className="bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 text-black dark:text-white h-9 text-sm rounded-lg"
+            className="h-11 rounded-lg border-line bg-white text-sm"
             min={0}
             step={0.1}
           />
         </div>
-        <div className="space-y-1.5 px-1">
-          <input
-            type="range"
-            aria-label="Minimum price in lakhs"
-            min={0} max={PRICE_MAX} step={0.1}
-            value={priceRange[0]}
-            onChange={(e) => onPriceRangeChange([parseFloat(e.target.value), priceRange[1]])}
-            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#E10600] cursor-pointer"
-          />
-          <input
-            type="range"
-            aria-label="Maximum price in lakhs"
-            min={0} max={PRICE_MAX} step={0.1}
-            value={priceRange[1]}
-            onChange={(e) => onPriceRangeChange([priceRange[0], parseFloat(e.target.value)])}
-            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#E10600] cursor-pointer"
-          />
+        <div className="space-y-2 px-1">
+          {(["Minimum", "Maximum"] as const).map((which, i) => (
+            <input
+              key={which}
+              type="range"
+              aria-label={`${which} price in lakhs`}
+              min={0}
+              max={PRICE_MAX}
+              step={0.1}
+              value={priceRange[i]}
+              onChange={(e) => {
+                const v = parseFloat(e.target.value);
+                onPriceRangeChange(i === 0 ? [v, priceRange[1]] : [priceRange[0], v]);
+              }}
+              className={`h-2 w-full cursor-pointer appearance-none rounded-full bg-line accent-brand-red ${focusRing}`}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Brand */}
       <div className="space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Brand</p>
-        <div className="flex flex-wrap gap-2 max-h-52 overflow-y-auto">
+        <p className={labelClass}>Brand</p>
+        <div className="flex max-h-52 flex-wrap gap-2 overflow-y-auto p-1">
           {brands.map((brand) => (
             <button
               type="button"
               aria-pressed={selectedBrands.includes(brand)}
               key={brand}
               onClick={() => handleBrandToggle(brand)}
-              className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide rounded-full border transition-all duration-200 ${
-                selectedBrands.includes(brand)
-                  ? "bg-[#E10600] border-[#E10600] text-white"
-                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-[#E10600]/50 hover:text-[#E10600]"
-              }`}
+              className={`${chipBase} ${selectedBrands.includes(brand) ? chipOn : chipOff}`}
             >
               {brand}
             </button>
@@ -153,19 +159,14 @@ export default function FilterSidebar({
         </div>
       </div>
 
-      {/* Year */}
       <div className="space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Year</p>
+        <p className={labelClass}>Year</p>
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             aria-pressed={selectedYear === null}
             onClick={() => onYearChange(null)}
-            className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
-              selectedYear === null
-                ? "bg-[#E10600] border-[#E10600] text-white"
-                : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#E10600]/40"
-            }`}
+            className={`${chipBase} ${selectedYear === null ? chipOn : chipOff}`}
           >
             All
           </button>
@@ -175,11 +176,7 @@ export default function FilterSidebar({
               aria-pressed={selectedYear === opt.value}
               key={opt.value}
               onClick={() => onYearChange(opt.value)}
-              className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
-                selectedYear === opt.value
-                  ? "bg-[#E10600] border-[#E10600] text-white"
-                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#E10600]/40"
-              }`}
+              className={`${chipBase} ${selectedYear === opt.value ? chipOn : chipOff}`}
             >
               {opt.label}
             </button>
@@ -187,62 +184,35 @@ export default function FilterSidebar({
         </div>
       </div>
 
-      {/* Reset */}
-      <button
-        type="button"
-        onClick={handleReset}
-        className="w-full py-3 bg-gradient-to-r from-[#E10600] to-[#9E0000] text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-lg hover:brightness-110 active:scale-[0.98] transition-all"
-        style={{ fontFamily: "var(--font-display)" }}
-      >
-        Reset Filters
-      </button>
+      <Button type="button" onClick={handleReset} className="h-11 w-full text-lg font-bold" style={{ fontFamily: "var(--font-display)" }}>
+        Reset filters
+      </Button>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex flex-col w-72 xl:w-80 flex-shrink-0 h-[calc(100vh-5rem)] sticky top-20 overflow-y-auto p-6 gap-2 bg-white/60 dark:bg-neutral-900/50 backdrop-blur-md border border-neutral-200 dark:border-neutral-800 rounded-xl">
-        <div className="mb-2">
-          <h2
-            className="text-2xl font-black italic tracking-tight text-black dark:text-white"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Filters
-          </h2>
-          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400 mt-0.5">
-            Refine Your Machine
-          </p>
-        </div>
-        <div className="border-t border-neutral-200 dark:border-neutral-800 pt-5">
-          {FilterContent}
-        </div>
+      <aside
+        aria-label="Filters"
+        className="sticky top-20 hidden max-h-[calc(100vh-6rem)] w-72 flex-shrink-0 flex-col gap-2 overflow-y-auto rounded-xl border border-line bg-white p-6 lg:flex xl:w-80"
+      >
+        <h2 className="text-3xl text-brand-ink">Filters</h2>
+        <div className="border-t border-line pt-5">{filterContent("desktop")}</div>
       </aside>
 
-      {/* Mobile Sheet */}
-      <div className="block lg:hidden w-full mb-6">
+      <div className="mb-6 block w-full lg:hidden">
         <Sheet>
           <SheetTrigger asChild>
-            <Button
-              variant="outline"
-              className="w-full flex items-center justify-center gap-2 h-11 text-sm font-bold uppercase tracking-widest border-neutral-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/50 backdrop-blur-sm rounded-xl"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              <SlidersHorizontal className="h-4 w-4 text-[#E10600]" />
-              <span className="text-black dark:text-white">Filters</span>
+            <Button variant="outline" className="h-11 w-full gap-2 rounded-xl border-line bg-white text-lg font-bold" style={{ fontFamily: "var(--font-display)" }}>
+              <SlidersHorizontal className="size-4 text-brand-red" aria-hidden="true" />
+              Filters
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[300px] sm:w-[380px] overflow-y-auto bg-white dark:bg-neutral-950 border-r border-neutral-200 dark:border-neutral-800">
+          <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-line bg-white sm:w-[380px]">
             <SheetHeader>
-              <SheetTitle
-                className="text-xl font-black italic tracking-tight text-black dark:text-white"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Filters
-              </SheetTitle>
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-neutral-400">Refine Your Machine</p>
+              <SheetTitle className="text-3xl text-brand-ink">Filters</SheetTitle>
             </SheetHeader>
-            <div className="mt-6">{FilterContent}</div>
+            <div className="p-4">{filterContent("mobile")}</div>
           </SheetContent>
         </Sheet>
       </div>

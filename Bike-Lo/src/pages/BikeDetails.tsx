@@ -48,6 +48,10 @@ export default function BikeDetails() {
     return () => ctrl.abort();
   }, [id]);
 
+  useEffect(() => {
+    if (bike) document.title = `${bike.year} ${bike.make} ${bike.model_name} | 2TruePrice`;
+  }, [bike]);
+
   const openBooking = () => {
     if (!isAuthenticated) {
       navigate("/login", { state: { from: `/buy/${id}` } });
@@ -95,8 +99,8 @@ export default function BikeDetails() {
     return (
       <div className="min-h-screen flex items-center justify-center pt-20">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-[#E10600]/30 border-t-[#E10600] rounded-full animate-spin" />
-          <p className="text-neutral-400 text-sm uppercase tracking-widest font-semibold">Loading...</p>
+          <div className="w-12 h-12 border-4 border-brand-red/30 border-t-brand-red rounded-full animate-spin" />
+          <p className="text-ink-muted text-sm font-semibold">Loading...</p>
         </div>
       </div>
     );
@@ -107,12 +111,11 @@ export default function BikeDetails() {
     return (
       <div className="min-h-screen flex items-center justify-center pt-20">
         <div className="text-center space-y-4">
-          <p className="text-2xl font-bold text-black dark:text-white">{error ?? "Bike not found"}</p>
+          <p className="text-2xl font-bold text-brand-ink">{error ?? "Bike not found"}</p>
           <button
             type="button"
             onClick={() => navigate("/buy")}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#E10600] text-white font-bold rounded-full
-             hover:bg-[#9E0000] transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-red text-white font-bold rounded-lg hover:bg-brand-red-deep transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Catalog
           </button>
@@ -150,10 +153,10 @@ export default function BikeDetails() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.3 }}
         onClick={() => navigate("/buy")}
-        className="flex items-center gap-2 text-sm text-neutral-500 hover:text-[#E10600] transition-colors mb-8 mt-4 group"
+        className="flex min-h-11 items-center gap-2 rounded-sm text-sm text-ink-muted hover:text-brand-red transition-colors mb-4 mt-4 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-        <span className="uppercase tracking-widest font-bold text-[11px]">Back to Catalog</span>
+        <span className=" font-bold text-sm">Back to Catalog</span>
       </motion.button>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
@@ -166,21 +169,24 @@ export default function BikeDetails() {
           className="space-y-3"
         >
           {/* Main Image */}
-          <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+          <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-surface-2 border border-line">
             {mainImage ? (
               <img
                 src={mainImage}
                 alt={`${bike.make} ${bike.model_name}`}
+                width={960}
+                height={720}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-neutral-400">
+              <div className="w-full h-full flex items-center justify-center text-ink-muted">
                 No Image Available
               </div>
             )}
             {/* Ownership badge */}
             <div className="absolute top-4 left-4">
-              <Badge className="bg-[#E10600] text-white text-[10px] px-3 py-1 font-black uppercase tracking-wide italic border-0">
+              <Badge className="bg-brand-red text-white text-sm px-3 py-1 font-bold border-0">
                 {ownership}
               </Badge>
             </div>
@@ -196,13 +202,13 @@ export default function BikeDetails() {
                   aria-label={`Show photo ${idx + 1}`}
                   aria-pressed={mainImage === src}
                   onClick={() => setMainImage(src)}
-                  className={`aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all duration-200 ${
+                  className={`aspect-[4/3] rounded-xl overflow-hidden border-2 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red ${
                     mainImage === src
-                      ? "border-[#E10600] shadow-[0_0_12px_rgba(247,147,30,0.4)]"
-                      : "border-neutral-200 dark:border-neutral-800 hover:border-[#E10600]/50"
+                      ? "border-brand-red"
+                      : "border-line hover:border-brand-red/50"
                   }`}
                 >
-                  <img src={src} alt="" className="w-full h-full object-cover" />
+                  <img src={src} alt="" width={240} height={180} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -219,20 +225,20 @@ export default function BikeDetails() {
           {/* Title & Price */}
           <div>
             <h1
-              className="text-3xl sm:text-4xl font-black italic tracking-tight text-black dark:text-white uppercase leading-tight"
+              className="text-4xl sm:text-5xl text-brand-ink leading-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {bike.make} {bike.model_name}
             </h1>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-400 mt-1">
-              {bike.year} · {ownership}
+            <p className="text-sm font-semibold text-ink-muted mt-1">
+              {bike.year}, {ownership}
             </p>
             <p
-              className="text-3xl font-black text-[#E10600] mt-3"
+              className="text-4xl font-bold text-brand-red mt-3"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {formatPrice(bike.price)}
-              {bike.is_new && <span className="text-sm font-medium text-neutral-400 ml-2">(Ex-showroom)</span>}
+              {bike.is_new && <span className="text-sm font-medium text-ink-muted ml-2">(Ex-showroom)</span>}
             </p>
           </div>
 
@@ -241,12 +247,12 @@ export default function BikeDetails() {
             {specs.map((spec) => (
               <div
                 key={spec.label}
-                className="bg-neutral-100 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 rounded-xl px-4 py-3"
+                className="bg-surface-2 border border-line rounded-xl px-4 py-3"
               >
-                <p className="text-[10px] uppercase tracking-[0.15em] text-neutral-400 font-semibold mb-0.5">
+                <p className="text-sm text-ink-muted font-semibold mb-0.5">
                   {spec.label}
                 </p>
-                <p className="text-sm font-bold text-black dark:text-white">
+                <p className="text-sm font-bold text-brand-ink">
                   {spec.value}
                 </p>
               </div>
@@ -254,7 +260,7 @@ export default function BikeDetails() {
           </div>
 
           {/* Divider */}
-          <div className="border-t border-neutral-200 dark:border-neutral-800" />
+          <div className="border-t border-line" />
 
           {/* Booking status message */}
           {bookingMsg && (
@@ -262,8 +268,8 @@ export default function BikeDetails() {
               role={bookingMsg.type === "error" ? "alert" : "status"}
               className={`rounded-xl px-4 py-3 text-sm font-semibold ${
                 bookingMsg.type === "success"
-                  ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800"
-                  : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800"
+                  ? "bg-surface-2 text-brand-ink border border-line"
+                  : "bg-surface-2 text-brand-red-deep border border-brand-red"
               }`}
             >
               {bookingMsg.text}
@@ -275,21 +281,14 @@ export default function BikeDetails() {
             <button
               type="button"
               onClick={openBooking}
-              className="flex-1 py-4 bg-gradient-to-r from-[#E10600] to-[#9E0000] text-white font-black uppercase tracking-widest text-sm rounded-xl hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-red-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex-1 min-h-12 py-3 bg-brand-red text-white font-bold text-xl rounded-xl hover:bg-brand-red-deep transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red disabled:opacity-60 disabled:cursor-not-allowed"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Book Now
-            </button>
-            <button
-              type="button"
-              className="flex-1 py-4 bg-transparent border-2 border-neutral-300 dark:border-neutral-700 text-black dark:text-white font-bold uppercase tracking-widest text-sm rounded-xl hover:border-[#E10600]/60 hover:text-[#E10600] transition-all"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              Check On-Road Price
+              Book this bike
             </button>
           </div>
 
-          <p className="text-xs text-neutral-400 text-center sm:text-left">
+          <p className="text-sm text-ink-muted text-center sm:text-left">
             Contact us for the best deal. EMI options available.
           </p>
 
@@ -298,12 +297,12 @@ export default function BikeDetails() {
           )}
 
           {/* Divider */}
-          <div className="border-t border-neutral-200 dark:border-neutral-800" />
+          <div className="border-t border-line" />
 
           {/* Key Features */}
           <div>
             <h2
-              className="text-lg font-black uppercase italic tracking-tight text-black dark:text-white mb-4"
+              className="text-3xl text-brand-ink mb-4"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Key Features
@@ -312,10 +311,10 @@ export default function BikeDetails() {
               {keyFeatures.map((feat, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-3 bg-neutral-100 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 rounded-xl px-4 py-3 group hover:border-[#E10600]/40 transition-colors"
+                  className="flex items-center gap-3 bg-surface-2 border border-line rounded-xl px-4 py-3 group hover:border-brand-red/40 transition-colors"
                 >
-                  <span className="text-[#E10600] flex-shrink-0">{feat.icon}</span>
-                  <span className="text-sm font-semibold text-black dark:text-white leading-tight">
+                  <span className="text-brand-red flex-shrink-0">{feat.icon}</span>
+                  <span className="text-sm font-semibold text-brand-ink leading-tight">
                     {feat.label}
                   </span>
                 </div>
@@ -324,7 +323,7 @@ export default function BikeDetails() {
           </div>
 
           {/* Posted date */}
-          <p className="text-[10px] text-neutral-400 uppercase tracking-widest">
+          <p className="text-sm text-ink-muted">
             Listed on {new Date(bike.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
           </p>
         </motion.div>
@@ -332,7 +331,7 @@ export default function BikeDetails() {
 
       <Dialog open={bookingOpen} onOpenChange={setBookingOpen} title="Book this bike">
         <form onSubmit={handleBookNow} className="space-y-4">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink-muted">
             {bike.year} {bike.make} {bike.model_name}. Share your contact details and our team will call you.
           </p>
           {leadError && (
@@ -356,7 +355,7 @@ export default function BikeDetails() {
               onChange={(e) => setLeadMessage(e.target.value)}
               maxLength={1000}
               rows={3}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
             />
           </div>
           <Button type="submit" className="w-full" disabled={bookingLoading}>

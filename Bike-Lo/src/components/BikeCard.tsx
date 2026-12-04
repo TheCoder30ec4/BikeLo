@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Bike } from "@/types/bike";
 
@@ -15,110 +16,87 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
     kms >= 1000 ? `${(kms / 1000).toFixed(1)}k km` : `${kms} km`;
 
   return (
-    <div
-      className="group relative bg-white/5 dark:bg-neutral-900/60 border border-white/10 dark:border-neutral-800 rounded-xl overflow-hidden hover:border-[#E10600]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_20px_50px_rgba(247,147,30,0.08)] transition-all duration-500 focus-within:ring-2 focus-within:ring-[#E10600] backdrop-blur-sm"
-    >
-      {/* Image */}
-      <div className="aspect-[4/3] overflow-hidden relative">
+    <article className="group relative overflow-hidden rounded-xl border border-line bg-white transition-[border-color,box-shadow] duration-300 hover:border-brand-red/50 hover:shadow-lg focus-within:ring-2 focus-within:ring-brand-red motion-reduce:transition-none">
+      <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         {bike.imageUrl ? (
           <img
             src={bike.imageUrl}
             alt={`${bike.brand} ${bike.model}`}
-            className="w-full h-full object-cover grayscale-[30%] brightness-90 group-hover:grayscale-0 group-hover:brightness-100 group-hover:scale-105 transition-all duration-700"
+            width={640}
+            height={480}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="w-full h-full bg-neutral-800 flex items-center justify-center">
-            <span className="text-neutral-600 text-sm">No Image</span>
+          <div className="flex h-full w-full items-center justify-center bg-surface-2">
+            <span className="text-sm text-ink-muted">No photo yet</span>
           </div>
         )}
 
-        {/* Tags top-left */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1">
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1">
           {bike.tags?.map((tag) => (
-            <Badge
-              key={tag}
-              className="bg-[#E10600] text-white text-[10px] px-2 py-0.5 uppercase tracking-wide font-bold italic border-0"
-            >
+            <Badge key={tag} className="border-0 bg-brand-red px-2 py-0.5 text-xs font-bold text-white">
               {tag}
             </Badge>
           ))}
         </div>
 
-        {/* Wishlist top-right */}
         <button
           type="button"
           onClick={() => onWishlistToggle(bike.id)}
           aria-pressed={isWishlisted}
-          className="absolute z-10 top-3 right-3 p-2 rounded-full backdrop-blur-md bg-black/30 hover:bg-black/50 transition-colors"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-white/90 text-brand-ink shadow-sm transition-colors hover:bg-white hover:text-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
         >
-          <svg
+          <Heart
             aria-hidden="true"
-            className={`w-4 h-4 ${isWishlisted ? "fill-[#E10600] text-[#E10600]" : "fill-none text-white"}`}
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-            />
-          </svg>
+            className={`size-5 ${isWishlisted ? "fill-brand-red text-brand-red" : "fill-none"}`}
+          />
         </button>
 
-        {/* Price overlay bottom-right */}
-        <div className="absolute bottom-3 right-3 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg">
-          <span className="text-white font-bold text-base tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
+        <div className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-3 py-1.5 shadow-sm">
+          <span className="text-lg font-bold text-brand-ink" style={{ fontFamily: "var(--font-display)" }}>
             {formatPrice(bike.price)}
           </span>
         </div>
       </div>
 
-      {/* Content */}
-      <div className="p-5 space-y-4">
-        {/* Title + location */}
+      <div className="space-y-4 p-5">
         <div className="space-y-0.5">
-          <h3
-            className="text-lg font-bold text-black dark:text-white uppercase italic leading-tight group-hover:text-[#E10600] transition-colors"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            <Link to={`/buy/${encodeURIComponent(bike.id)}`} className="focus:outline-none after:absolute after:inset-0">
+          <h3 className="text-2xl leading-tight text-brand-ink group-hover:text-brand-red">
+            <Link
+              to={`/buy/${encodeURIComponent(bike.id)}`}
+              className="after:absolute after:inset-0 focus-visible:outline-none"
+            >
               {bike.year} {bike.brand} {bike.model}
             </Link>
           </h3>
-          <p className="text-xs font-medium uppercase tracking-widest text-neutral-500">
-            {bike.variant}
-          </p>
+          <p className="text-sm text-ink-muted">{bike.variant}</p>
         </div>
 
-        {/* Spec chips */}
-        <div className="grid grid-cols-3 gap-2">
+        <dl className="grid grid-cols-3 gap-2">
           {[
-            { label: "KMs", value: formatKms(bike.kmsDriven) },
+            { label: "Driven", value: formatKms(bike.kmsDriven) },
             { label: "Fuel", value: bike.fuelType },
-            { label: "Trans", value: bike.transmission },
+            { label: "Gearbox", value: bike.transmission },
           ].map((spec) => (
-            <div
-              key={spec.label}
-              className="bg-neutral-100 dark:bg-neutral-800/60 rounded-full px-2 py-1.5 flex flex-col items-center justify-center"
-            >
-              <span className="text-[9px] uppercase text-neutral-400 font-bold tracking-wider">{spec.label}</span>
-              <span className="text-[11px] text-black dark:text-white font-bold truncate w-full text-center">{spec.value}</span>
+            <div key={spec.label} className="flex min-w-0 flex-col items-center rounded-lg bg-surface-2 px-2 py-1.5">
+              <dt className="text-xs text-ink-muted">{spec.label}</dt>
+              <dd className="w-full truncate text-center text-sm font-bold text-brand-ink">{spec.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
-        {/* EMI + CTA */}
-        <div className="flex items-center justify-between pt-1 border-t border-neutral-200 dark:border-neutral-800">
-          <span className="text-xs text-neutral-500">
-            EMI <span className="text-[#E10600] font-semibold">₹{bike.emi.toLocaleString()}/mo</span>
+        <div className="flex items-center justify-between border-t border-line pt-3">
+          <span className="text-sm text-ink-muted">
+            EMI <span className="font-semibold text-brand-red">₹{bike.emi.toLocaleString()}/mo</span>
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 group-hover:text-[#E10600] border border-neutral-300 dark:border-neutral-700 group-hover:border-[#E10600]/50 px-3 py-1.5 rounded transition-all">
-            View Details →
+          <span className="rounded border border-line px-3 py-1.5 text-sm font-bold text-brand-ink transition-colors group-hover:border-brand-red group-hover:text-brand-red">
+            View details
           </span>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

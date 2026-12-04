@@ -106,10 +106,10 @@ export default function SellForm({ onSuccess }: SellFormProps) {
   };
 
   return (
-    <Card className="w-full !bg-white dark:!bg-gray-900/50 border border-gray-300 dark:border-gray-700 shadow-none">
+    <Card className="w-full !bg-white border border-line shadow-none">
       <CardHeader>
-        <CardTitle className="text-2xl flex items-center gap-2 text-black dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
-          <svg className="w-6 h-6 text-[#E10600]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <CardTitle className="text-2xl flex items-center gap-2 text-brand-ink" style={{ fontFamily: "var(--font-display)" }}>
+          <svg aria-hidden="true" className="w-6 h-6 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Bike Details
@@ -118,14 +118,14 @@ export default function SellForm({ onSuccess }: SellFormProps) {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div role="alert" className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+            <div role="alert" className="text-sm text-brand-red-deep bg-surface-2 p-3 rounded-lg">
               {error}
             </div>
           )}
 
           {/* Vehicle Type Selection */}
           <div>
-            <Label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3" style={{ fontFamily: "var(--font-display)" }}>
+            <Label className="block text-sm font-medium text-ink-muted mb-3" style={{ fontFamily: "var(--font-display)" }}>
               Bike Type
             </Label>
             <div className="grid grid-cols-2 gap-3">
@@ -138,8 +138,8 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                   onChange={() => setVehicleType("new")}
                   className="peer sr-only"
                 />
-                <div className="bg-white dark:bg-gray-800/50 border-2 border-gray-300 dark:border-gray-600 peer-checked:bg-emerald-600 peer-checked:border-emerald-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all rounded-xl p-4 text-center">
-                  <span className="font-semibold text-gray-700 dark:text-gray-300 peer-checked:text-white block">New Vehicle</span>
+                <div className="bg-white border-2 border-line peer-checked:bg-brand-red peer-checked:border-brand-red peer-checked:[&_span]:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:bg-surface-2 transition-colors rounded-xl p-4 text-center">
+                  <span className="font-semibold text-brand-ink block">New Vehicle</span>
                 </div>
               </label>
               <label className="cursor-pointer block">
@@ -151,8 +151,8 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                   onChange={() => setVehicleType("existing")}
                   className="peer sr-only"
                 />
-                <div className="bg-white dark:bg-gray-800/50 border-2 border-gray-300 dark:border-gray-600 peer-checked:bg-emerald-600 peer-checked:border-emerald-600 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all rounded-xl p-4 text-center">
-                  <span className="font-semibold text-gray-700 dark:text-gray-300 peer-checked:text-white block">Used / Existing</span>
+                <div className="bg-white border-2 border-line peer-checked:bg-brand-red peer-checked:border-brand-red peer-checked:[&_span]:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-red hover:border-brand-red hover:bg-surface-2 transition-colors rounded-xl p-4 text-center">
+                  <span className="font-semibold text-brand-ink block">Used / Existing</span>
                 </div>
               </label>
             </div>
@@ -163,24 +163,24 @@ export default function SellForm({ onSuccess }: SellFormProps) {
             {/* Common Fields */}
             <div className="grid grid-cols-2 gap-5">
               <div className="col-span-2 md:col-span-1">
-                <Label htmlFor="brand" className="text-sm text-gray-700 dark:text-gray-300">Brand</Label>
+                <Label htmlFor="brand" className="text-sm text-ink-muted">Brand</Label>
                 <Select
                   id="brand"
                   value={formData.brand}
                   onChange={(e) => handleInputChange("brand", e.target.value)}
-                  className="mt-1 !bg-white dark:!bg-gray-800/50 border-gray-300 dark:border-gray-600 !text-black dark:!text-white"
+                  className="mt-1 !bg-white border-line !text-brand-ink"
                   required
                 >
-                  <option value="" className="bg-white dark:bg-gray-800">Select Brand</option>
+                  <option value="" className="bg-white">Select Brand</option>
                   {bikeBrands.map((brand) => (
-                    <option key={brand} value={brand.toLowerCase()} className="bg-white dark:bg-gray-800">
+                    <option key={brand} value={brand.toLowerCase()} className="bg-white">
                       {brand}
                     </option>
                   ))}
                 </Select>
               </div>
               <div className="col-span-2 md:col-span-1">
-                <Label htmlFor="year" className="text-sm text-gray-700 dark:text-gray-300">Year</Label>
+                <Label htmlFor="year" className="text-sm text-ink-muted">Year</Label>
                 <Input
                   id="year"
                   type="number"
@@ -189,21 +189,21 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                   placeholder="YYYY"
                   value={formData.year}
                   onChange={(e) => handleInputChange("year", e.target.value)}
-                  className="mt-1 !bg-white dark:!bg-gray-800/50 border-gray-300 dark:border-gray-600 !text-black dark:!text-white"
+                  className="mt-1 !bg-white border-line !text-brand-ink"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <Label htmlFor="model" className="text-sm text-gray-700 dark:text-gray-300">Model</Label>
+              <Label htmlFor="model" className="text-sm text-ink-muted">Model</Label>
               <Input
                 id="model"
                 type="text"
                 placeholder="e.g. Activa, MT-15, Classic 350"
                 value={formData.model}
                 onChange={(e) => handleInputChange("model", e.target.value)}
-                className="mt-1 !bg-white dark:!bg-gray-800/50 border-gray-300 dark:border-gray-600 !text-black dark:!text-white"
+                className="mt-1 !bg-white border-line !text-brand-ink"
                 required
               />
             </div>
@@ -212,7 +212,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
             {vehicleType === "new" && (
               <div className="space-y-5">
                 <div>
-                  <Label htmlFor="exShowroom" className="text-sm text-gray-700 dark:text-gray-300">Ex-showroom price (₹)</Label>
+                  <Label htmlFor="exShowroom" className="text-sm text-ink-muted">Ex-showroom price (₹)</Label>
                   <Input
                     id="exShowroom"
                     type="number"
@@ -221,18 +221,18 @@ export default function SellForm({ onSuccess }: SellFormProps) {
                     placeholder="e.g. 95000"
                     value={formData.exShowroom}
                     onChange={(e) => handleInputChange("exShowroom", e.target.value)}
-                    className="mt-1 !bg-white dark:!bg-gray-800/50 border-gray-300 dark:border-gray-600 !text-black dark:!text-white"
+                    className="mt-1 !bg-white border-line !text-brand-ink"
                     required
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-700 dark:text-gray-300 mb-2 block">Upload Invoice</Label>
-                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-emerald-500 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
+                  <Label className="text-sm text-ink-muted mb-2 block">Upload Invoice</Label>
+                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-brand-red border-2 border-line border-dashed rounded-lg cursor-pointer hover:border-brand-red hover:bg-surface-2 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <p className="mb-2 text-sm text-gray-500">
+                      <p className="mb-2 text-sm text-ink-muted">
                         <span className="font-semibold">Click to upload</span> PDF, JPG or PNG (MAX. 10MB)
                       </p>
-                      {invoiceFile && <p className="text-sm text-emerald-600 font-medium">{invoiceFile.name}</p>}
+                      {invoiceFile && <p className="text-sm text-brand-red font-medium">{invoiceFile.name}</p>}
                     </div>
                     <input
                       type="file"
@@ -249,25 +249,25 @@ export default function SellForm({ onSuccess }: SellFormProps) {
             {vehicleType === "existing" && (
               <div className="space-y-5">
                 <div>
-                  <Label htmlFor="registrationNumber" className="text-sm text-gray-700 dark:text-gray-300">Registration Number</Label>
+                  <Label htmlFor="registrationNumber" className="text-sm text-ink-muted">Registration Number</Label>
                   <Input
                     id="registrationNumber"
                     type="text"
                     placeholder="e.g. KA-01-HQ-9999"
                     value={formData.registrationNumber}
                     onChange={(e) => handleInputChange("registrationNumber", e.target.value.toUpperCase())}
-                    className="mt-1 !bg-white dark:!bg-gray-800/50 border-gray-300 dark:border-gray-600 !text-black dark:!text-white uppercase tracking-wider"
+                    className="mt-1 !bg-white border-line !text-brand-ink "
                     required
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-700 dark:text-gray-300 mb-2 block">Upload RC Card (Smart Card)</Label>
-                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-emerald-500 border-2 border-emerald-300 dark:border-emerald-600 border-dashed rounded-lg cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors">
+                  <Label className="text-sm text-ink-muted mb-2 block">Upload RC Card (Smart Card)</Label>
+                  <label className="relative flex flex-col items-center justify-center w-full h-32 focus-within:ring-2 focus-within:ring-brand-red border-2 border-line border-dashed rounded-lg cursor-pointer hover:border-brand-red hover:bg-surface-2 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                      <p className="mb-2 text-sm text-gray-500">
+                      <p className="mb-2 text-sm text-ink-muted">
                         <span className="font-semibold">Click to upload</span> PDF, JPG or PNG (MAX. 10MB)
                       </p>
-                      {rcFile && <p className="text-sm text-emerald-600 font-medium">{rcFile.name}</p>}
+                      {rcFile && <p className="text-sm text-brand-red font-medium">{rcFile.name}</p>}
                     </div>
                     <input
                       type="file"
@@ -286,24 +286,19 @@ export default function SellForm({ onSuccess }: SellFormProps) {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-6 text-base font-semibold rounded-xl transition-all duration-200 bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="w-full h-12 text-xl rounded-xl bg-brand-red hover:bg-brand-red-deep text-white"
             style={{ fontFamily: "var(--font-display)" }}
           >
             {isSubmitting ? (
               <>
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="animate-spin motion-reduce:animate-none -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
                 Processing...
               </>
             ) : (
-              <>
-                Submit Application
-                <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-              </>
+              "Send for review"
             )}
           </Button>
 

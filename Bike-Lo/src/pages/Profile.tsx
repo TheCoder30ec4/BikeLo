@@ -6,7 +6,7 @@ import type { UserResponse } from '@/types/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogOut, User, Mail, Shield } from 'lucide-react';
+import { LogOut, User, Mail, Shield, Phone } from 'lucide-react';
 
 export default function Profile() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -48,10 +48,7 @@ export default function Profile() {
           <h1 className="text-2xl font-bold mb-4">Please log in to view your profile</h1>
           <Button
             onClick={() => navigate('/login')}
-            style={{ 
-              backgroundColor: '#E10600',
-              fontFamily: "var(--font-display)"
-            }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Go to Login
           </Button>
@@ -94,16 +91,16 @@ export default function Profile() {
           >
             My Profile
           </h1>
-          <p className="text-gray-600 dark:text-gray-400">
+          <p className="text-ink-muted">
             Manage your account information
           </p>
         </div>
 
         {/* Profile Card */}
-        <div className="bg-card border border-border rounded-xl p-8 shadow-lg">
+        <div className="bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm">
           {/* Profile Header */}
-          <div className="flex items-center gap-6 mb-8 pb-8 border-b border-border">
-            <div className="w-20 h-20 rounded-full bg-[#E10600] flex items-center justify-center">
+          <div className="flex flex-wrap items-center gap-6 mb-8 pb-8 border-b border-border">
+            <div className="w-20 h-20 rounded-full bg-brand-red flex items-center justify-center">
               <User className="w-10 h-10 text-white" />
             </div>
             <div className="flex-1">
@@ -113,13 +110,13 @@ export default function Profile() {
               >
                 {name}
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+              <p className="text-ink-muted flex items-center gap-2">
                 <Mail className="w-4 h-4" />
                 {email}
               </p>
               {phone && (
-                <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2 mt-2">
-                  <span className="text-sm">📞</span>
+                <p className="text-ink-muted flex items-center gap-2 mt-2">
+                  <Phone className="w-4 h-4" aria-hidden="true" />
                   {phone}
                 </p>
               )}
@@ -149,7 +146,7 @@ export default function Profile() {
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-ink-muted" />
                     <Input
                       id="name"
                       type="text"
@@ -163,7 +160,7 @@ export default function Profile() {
                 <div className="space-y-2">
                   <Label htmlFor="email">Email Address</Label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-ink-muted" />
                     <Input
                       id="email"
                       type="email"
@@ -178,17 +175,17 @@ export default function Profile() {
 
             {/* Account Status */}
             <div className="pt-6 border-t border-border">
-              <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-                <Shield className="w-5 h-5 text-green-600 dark:text-green-400" />
+              <div className="flex items-center gap-3 p-4 bg-surface-2 border border-line rounded-lg">
+                <Shield className="w-5 h-5 text-brand-ink" />
                 <div>
-                  <p className="font-semibold text-green-800 dark:text-green-200">
+                  <p className="font-semibold text-brand-ink">
                     Account Status
                   </p>
-                  <p className="text-sm text-green-600 dark:text-green-400">
+                  <p className="text-sm text-brand-ink">
                     {status}
                   </p>
                   {role && (
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="text-sm text-ink-muted mt-1">
                       Role: {role}
                     </p>
                   )}
@@ -213,7 +210,7 @@ export default function Profile() {
                 >
                   <div className="text-left">
                     <div className="font-bold">Sell Your Bike</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                    <div className="text-sm text-ink-muted">
                       List your bike for sale
                     </div>
                   </div>
@@ -226,7 +223,7 @@ export default function Profile() {
                 >
                   <div className="text-left">
                     <div className="font-bold">Browse Bikes</div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400">
+                    <div className="text-sm text-ink-muted">
                       Explore our collection
                     </div>
                   </div>

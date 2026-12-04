@@ -6,7 +6,7 @@ type Theme = 'light';
 
 interface ThemeContextType {
   theme: Theme;
-  resolvedTheme: 'dark' | 'light';
+  resolvedTheme: 'light';
 }
 
 const value: ThemeContextType = { theme: 'light', resolvedTheme: 'light' };
