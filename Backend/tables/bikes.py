@@ -22,8 +22,8 @@ class Bike(Base):
     is_ad = Column(Boolean, nullable=False, default=False)
     image_count = Column(Integer, nullable=False, default=0)
 
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
     images = relationship("BikeImage", back_populates="bike", cascade="all, delete-orphan")
 
@@ -34,7 +34,7 @@ class BikeImage(Base):
     id = Column(Integer, primary_key=True, index=True)
     bike_id = Column(Integer, ForeignKey("bikes.id", ondelete="CASCADE"), nullable=False, index=True)
     url = Column(String, nullable=False)
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     bike = relationship("Bike", back_populates="images")
 

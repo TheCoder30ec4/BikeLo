@@ -22,5 +22,5 @@ class SellBike(Base):
     invoice_url = Column(String(500), nullable=True)  # uploaded invoice (new)
     rc_card_url = Column(String(500), nullable=True)  # uploaded RC (used)
 
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
-    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
