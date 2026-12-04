@@ -36,6 +36,8 @@ from controllers.user_controller import router as user_router
 from controllers.lead_controller import router as lead_router
 from controllers.spare_part_controller import router as spare_part_router
 from DataBase.core import db_dependency
+from services.mail_service import MailError
+from tables import otp_codes  # noqa: F401
 from utils.rate_limit import limiter
 
 _configure_logging()
@@ -74,6 +76,14 @@ async def _rate_limited(request: Request, exc: RateLimitExceeded) -> JSONRespons
 
 
 app.add_exception_handler(RateLimitExceeded, _rate_limited)
+
+
+async def _mail_failed(request: Request, exc: MailError) -> JSONResponse:
+    logging.getLogger(__name__).error("Mail delivery failed: %s", exc)
+    return JSONResponse(status_code=503, content={"detail": "Email service is temporarily unavailable. Please try again."})
+
+
+app.add_exception_handler(MailError, _mail_failed)
 
 # Auth routes: /auth/signup, /auth/login, /auth/refresh, /auth/me
 app.include_router(auth_router)

@@ -12,11 +12,11 @@ BACKEND = Path(__file__).resolve().parents[2]
 
 
 def _config(**env):
-    drop = ("CORS_ORIGINS", "COMPANY_LEAD_INBOX", "N8N_WEBHOOK_SECRET")
+    drop = ("CORS_ORIGINS", "COMPANY_LEAD_INBOX", "MAIL_BACKEND", "MAIL_ALLOW_CONSOLE", "SMTP_HOST", "MAIL_FROM")
     e = {k: v for k, v in os.environ.items() if k not in drop}
     e.update(env)
     return subprocess.run(
-        [sys.executable, "-c", "from config import settings as s; print(s.CORS_ORIGINS, repr(s.N8N_WEBHOOK_SECRET))"],
+        [sys.executable, "-c", "from config import settings as s; print(s.CORS_ORIGINS, s.MAIL_BACKEND)"],
         cwd=BACKEND, env=e, capture_output=True, text=True,
     )
 
@@ -25,7 +25,7 @@ def test_cors_default_list():
     r = _config(DEPLOYMENT="false")
     assert r.returncode == 0, r.stderr
     assert "['http://localhost:5173', 'http://127.0.0.1:5173']" in r.stdout
-    assert "''" in r.stdout  # N8N_WEBHOOK_SECRET default
+    assert "console" in r.stdout
 
 
 def test_cors_csv_parsed_and_trimmed():
@@ -35,11 +35,21 @@ def test_cors_csv_parsed_and_trimmed():
 
 def test_deployment_requires_lead_inbox():
     assert _config(DEPLOYMENT="true", COMPANY_LEAD_INBOX="").returncode != 0
-    assert _config(DEPLOYMENT="true", COMPANY_LEAD_INBOX="l@example.com").returncode == 0
+    assert _config(DEPLOYMENT="true", MAIL_ALLOW_CONSOLE="true", COMPANY_LEAD_INBOX="l@example.com").returncode == 0
 
 
-def test_webhook_urls_have_no_hardcoded_host():
-    assert "ch-varun" not in (BACKEND / "config.py").read_text()
+def test_console_mail_refused_in_deployment():
+    ok = {"COMPANY_LEAD_INBOX": "l@example.com"}
+    assert _config(DEPLOYMENT="true", **ok).returncode != 0
+    assert _config(DEPLOYMENT="true", MAIL_ALLOW_CONSOLE="true", **ok).returncode == 0
+    assert _config(DEPLOYMENT="false").returncode == 0
+
+
+def test_smtp_backend_needs_host_and_sender():
+    ok = {"COMPANY_LEAD_INBOX": "l@example.com", "DEPLOYMENT": "true", "MAIL_BACKEND": "smtp"}
+    assert _config(**ok).returncode != 0
+    assert _config(SMTP_HOST="smtp.example.com", MAIL_FROM="a@example.com", **ok).returncode == 0
+    assert _config(MAIL_BACKEND="bogus", DEPLOYMENT="false").returncode != 0
 
 
 def test_cors_allows_configured_origin_only(client):

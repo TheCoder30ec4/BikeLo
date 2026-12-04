@@ -1,0 +1,7 @@
+2TruePrice - new bike lead
+
+Bike: $bike
+Name: $name
+Phone: $phone
+Email: $email
+Message: $message

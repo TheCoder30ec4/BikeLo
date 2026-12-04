@@ -1,6 +1,5 @@
 """Smoke tests on behavior expected to survive the planned fixes."""
 import pytest
-import requests
 
 PW = "Passw0rd!test"
 
@@ -90,7 +89,8 @@ def test_patch_me_name(client, make_user, auth_headers):
     assert r.json()["name"] == "New Name"
 
 
-def test_n8n_mock_defaults_and_records(n8n):
-    assert requests.post("http://n8n.test/send-mail", json={"email": "a@b.c"}, timeout=5).status_code == 200
-    assert len(n8n.calls_to("send")) == 1
-    assert requests.post("http://n8n.test/verify-otp", json={}, timeout=5).json() == {"verified": True}
+def test_outbox_records_mail(outbox):
+    from services import mail_service
+
+    mail_service.send_otp("a@b.co", "123456", "signup")
+    assert outbox.last_code("a@b.co") == "123456"
