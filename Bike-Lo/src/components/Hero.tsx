@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from 'motion/react';
 import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
-import mock3 from "@/assets/Hero-Image.webp";
+import BikeAssembly from "@/components/hero/BikeAssembly";
 
 export default function Hero() {
   const [titleNumber, setTitleNumber] = useState(0);
@@ -39,7 +39,7 @@ export default function Hero() {
               <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight overflow-hidden text-black dark:text-white">
                 <motion.span 
                   className="block"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, ease: 'easeInOut' }}
@@ -48,7 +48,7 @@ export default function Hero() {
                 </motion.span>
                 <motion.span 
                   className="block"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                   initial={{ opacity: 0, y: 40 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.8, delay: 0.15, ease: 'easeInOut' }}
@@ -58,14 +58,14 @@ export default function Hero() {
                 {/* Animated Rotating Text with "Your" prefix */}
                 <span 
                   className="relative flex w-full justify-center lg:justify-start items-center overflow-hidden h-[1.2em] md:h-[1.15em]"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   <span className="text-black dark:text-white mr-2">Your</span>
                   <span className="relative flex-1 overflow-hidden h-full">
                     {titles.map((title, index) => (
                       <motion.span
                         key={index}
-                        className="absolute text-[#f7931e]"
+                        className="absolute text-[#E10600]"
                         initial={{ opacity: 0, y: 100 }}
                         transition={{ type: "spring", stiffness: 50, damping: 20 }}
                         animate={
@@ -91,13 +91,13 @@ export default function Hero() {
             {/* Subheading */}
             <motion.p 
               className="text-base sm:text-xl text-gray-600 dark:text-gray-300 max-w-xl mx-auto lg:mx-0"
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.5, ease: 'easeInOut' }}
             >
               Buy, sell & service pre-owned bikes with trust. 
-              <span className="text-[#f7931e] font-semibold"> 10,000+ certified bikes</span> waiting for you.
+              <span className="text-[#E10600] font-semibold"> 10,000+ certified bikes</span> waiting for you.
             </motion.p>
 
             {/* Primary CTA Buttons */}
@@ -108,14 +108,14 @@ export default function Hero() {
               transition={{ duration: 0.7, delay: 0.65, ease: 'easeInOut' }}
             >
               <Button
-                className="hero-btn bg-[#f7931e] hover:bg-[#e6851a] text-white font-bold px-8 py-6 text-lg rounded-md hover:scale-105 transition-transform duration-300"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                className="hero-btn bg-[#E10600] hover:bg-[#9E0000] text-white font-bold px-8 py-6 text-lg rounded-md hover:scale-105 transition-transform duration-300"
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Contact Us
               </Button>
               <Button
-                className="hero-btn bg-[#f7931e] hover:bg-[#e6851a] text-white font-bold px-8 py-6 text-lg rounded-md hover:scale-105 transition-transform duration-300"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                className="hero-btn bg-[#E10600] hover:bg-[#9E0000] text-white font-bold px-8 py-6 text-lg rounded-md hover:scale-105 transition-transform duration-300"
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Download App
               </Button>
@@ -133,7 +133,7 @@ export default function Hero() {
                 {[1, 2, 3, 4].map((i) => (
                   <motion.div
                     key={i}
-                    className="w-10 h-10 rounded-full bg-[#f7931e] border-2 border-white"
+                    className="w-10 h-10 rounded-full bg-[#E10600] border-2 border-white"
                     initial={{ opacity: 0, scale: 0 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ 
@@ -163,7 +163,7 @@ export default function Hero() {
                         damping: 15
                       }}
                     >
-                      <Star className="w-5 h-5 fill-[#f7931e] text-[#f7931e]" />
+                      <Star className="w-5 h-5 fill-[#E10600] text-[#E10600]" />
                     </motion.div>
                   ))}
                 </div>
@@ -175,21 +175,16 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          {/* Right Column: Static Image */}
+          {/* Right Column: anime.js bike assembly */}
           <motion.div 
             className="flex justify-center lg:justify-end items-center"
-            initial={{ opacity: 0, x: 60, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.3, ease: 'easeInOut' }}
           >
             <div className="relative w-full max-w-xl lg:max-w-3xl xl:max-w-4xl">
               <div className="relative h-[300px] sm:h-[550px] lg:h-[650px] xl:h-[750px] flex items-center justify-center">
-                <img
-                  src={mock3}
-                  alt="Motorcycle"
-                  className="w-full h-auto max-h-full object-contain scale-100 sm:scale-110 lg:scale-125 mt-4 sm:mt-12 lg:mt-16"
-                  style={{ background: 'transparent' }}
-                />
+                <BikeAssembly className="w-full h-auto max-h-full" />
               </div>
             </div>
           </motion.div>
@@ -210,7 +205,7 @@ export default function Hero() {
           left: 0;
           width: 100%;
           height: 4px;
-          background: linear-gradient(90deg, #f7931e, #e6851a);
+          background: linear-gradient(90deg, #E10600, #9E0000);
           border-radius: 2px;
           transform: scaleX(0);
           transform-origin: left;

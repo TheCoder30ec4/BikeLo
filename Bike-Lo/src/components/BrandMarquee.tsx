@@ -81,12 +81,12 @@ export default function BrandMarquee() {
 
         .clients-title {
           display: inline-block;
-          border-bottom: 2px solid #f7931e;
+          border-bottom: 2px solid #E10600;
           padding: 8px 16px;
           font-size: 1.25rem;
           font-weight: 700;
           color: #333;
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display);
         }
 
         .dark .clients-title {
@@ -140,7 +140,7 @@ export default function BrandMarquee() {
         }
 
         .client-item:hover {
-          border-color: #f7931e;
+          border-color: #E10600;
           background: rgba(247, 147, 30, 0.05);
         }
 

@@ -49,8 +49,8 @@ export default function Profile() {
           <Button
             onClick={() => navigate('/login')}
             style={{ 
-              backgroundColor: '#f7931e',
-              fontFamily: "'Noto Serif', serif"
+              backgroundColor: '#E10600',
+              fontFamily: "var(--font-display)"
             }}
           >
             Go to Login
@@ -90,7 +90,7 @@ export default function Profile() {
         <div className="text-center mb-8">
           <h1 
             className="text-4xl font-bold mb-2"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             My Profile
           </h1>
@@ -103,13 +103,13 @@ export default function Profile() {
         <div className="bg-card border border-border rounded-xl p-8 shadow-lg">
           {/* Profile Header */}
           <div className="flex items-center gap-6 mb-8 pb-8 border-b border-border">
-            <div className="w-20 h-20 rounded-full bg-[#f7931e] flex items-center justify-center">
+            <div className="w-20 h-20 rounded-full bg-[#E10600] flex items-center justify-center">
               <User className="w-10 h-10 text-white" />
             </div>
             <div className="flex-1">
               <h2 
                 className="text-2xl font-bold mb-1"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 {name}
               </h2>
@@ -128,7 +128,7 @@ export default function Profile() {
               variant="outline"
               onClick={handleLogout}
               className="flex items-center gap-2"
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -140,7 +140,7 @@ export default function Profile() {
             <div>
               <h3 
                 className="text-xl font-bold mb-4"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Account Information
               </h3>
@@ -200,7 +200,7 @@ export default function Profile() {
             <div className="pt-6 border-t border-border">
               <h3 
                 className="text-xl font-bold mb-4"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Quick Actions
               </h3>
@@ -209,7 +209,7 @@ export default function Profile() {
                   variant="outline"
                   className="justify-start h-auto py-4"
                   onClick={() => navigate('/sell')}
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   <div className="text-left">
                     <div className="font-bold">Sell Your Bike</div>
@@ -222,7 +222,7 @@ export default function Profile() {
                   variant="outline"
                   className="justify-start h-auto py-4"
                   onClick={() => navigate('/bikes')}
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   <div className="text-left">
                     <div className="font-bold">Browse Bikes</div>

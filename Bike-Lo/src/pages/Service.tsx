@@ -7,7 +7,7 @@ export default function Service() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1
           className="text-4xl font-bold mb-2 text-black dark:text-white"
-          style={{ fontFamily: "'Noto Serif', serif" }}
+          style={{ fontFamily: "var(--font-display)" }}
         >
           Bike Service
         </h1>

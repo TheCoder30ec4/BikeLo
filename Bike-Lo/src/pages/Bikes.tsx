@@ -16,7 +16,7 @@ export default function Bikes() {
       {/* Header */}
       <div className="bg-transparent border-b border-gray-200 py-6">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-2" style={{ fontFamily: "'Noto Serif', serif" }}>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-2" style={{ fontFamily: "var(--font-display)" }}>
             Browse Bikes
           </h1>
           <p className="text-gray-600">

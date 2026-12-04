@@ -75,7 +75,7 @@ export default function VerifyOTP() {
     <div className="min-h-screen flex items-center justify-center px-4 py-16">
       <motion.div className="w-full max-w-md" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="bg-card border border-border rounded-xl p-8 shadow-lg">
-          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: "'Noto Serif', serif" }}>Verify OTP</h2>
+          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Verify OTP</h2>
           <p className="text-sm text-muted-foreground mb-2">Enter the 6-digit code sent to {email}</p>
           {error && <div role="alert" className="text-sm text-destructive mb-2">{error}</div>}
           <form onSubmit={handleVerify} className="space-y-4">
@@ -137,7 +137,7 @@ export default function VerifyOTP() {
               ))}
             </div>
             <div className="flex gap-3 items-center">
-              <Button type="submit" className="flex-1" style={{ fontFamily: "'Noto Serif', serif" }} disabled={isVerifying}>
+              <Button type="submit" className="flex-1" style={{ fontFamily: "var(--font-display)" }} disabled={isVerifying}>
                 {isVerifying ? 'Verifying...' : 'Verify'}
               </Button>
               <Button
@@ -146,7 +146,7 @@ export default function VerifyOTP() {
                 className="flex-1"
                 onClick={handleResend}
                 disabled={resendTimer > 0 || isResending}
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 {resendTimer > 0 ? `Resend (${resendTimer}s)` : isResending ? 'Sending...' : 'Resend'}
               </Button>

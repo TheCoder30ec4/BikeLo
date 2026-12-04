@@ -19,7 +19,7 @@ export const BackgroundComponents = ({
       ? "rgba(247, 147, 30, 0.2)"
       : "rgba(247, 147, 30, 0.15)";
 
-  const glowColor = resolvedTheme === "dark" ? "oklch(0.55 0.18 260)" : "#FFF991";
+  const glowColor = resolvedTheme === "dark" ? "oklch(0.55 0.18 260)" : "#FFE3E0";
 
   return (
     <div

@@ -4,7 +4,7 @@ export default function About() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 max-w-3xl">
         <h1
           className="text-4xl font-bold text-black dark:text-white mb-2"
-          style={{ fontFamily: "'Noto Serif', serif" }}
+          style={{ fontFamily: "var(--font-display)" }}
         >
           About Bike-Lo
         </h1>
@@ -44,7 +44,7 @@ export default function About() {
 
           <p
             className="text-xl font-semibold text-black dark:text-white pt-4"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Bike-Lo — Happiness, Home Delivered.
           </p>

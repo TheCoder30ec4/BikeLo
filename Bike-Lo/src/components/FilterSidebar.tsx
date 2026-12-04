@@ -68,16 +68,16 @@ export default function FilterSidebar({
     <div className="space-y-7">
       {/* Search */}
       <div className="space-y-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f7931e]">Search</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Search</p>
         <div className="relative group">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-[#f7931e] transition-colors" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 group-focus-within:text-[#E10600] transition-colors" />
           <Input
             id="search"
             type="text"
             placeholder="Brand or Model..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9 bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 focus:border-[#f7931e]/50 focus:ring-[#f7931e]/20 text-black dark:text-white placeholder:text-neutral-400 rounded-lg h-10"
+            className="pl-9 bg-neutral-100 dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 focus:border-[#E10600]/50 focus:ring-[#E10600]/20 text-black dark:text-white placeholder:text-neutral-400 rounded-lg h-10"
           />
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function FilterSidebar({
       {/* Price Range */}
       <div className="space-y-3">
         <div className="flex justify-between items-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f7931e]">Price Range</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Price Range</p>
           <span className="text-[10px] font-mono text-neutral-400">
             ₹{priceRange[0].toFixed(1)}L – ₹{priceRange[1].toFixed(1)}L
           </span>
@@ -118,7 +118,7 @@ export default function FilterSidebar({
             min={0} max={PRICE_MAX} step={0.1}
             value={priceRange[0]}
             onChange={(e) => onPriceRangeChange([parseFloat(e.target.value), priceRange[1]])}
-            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#f7931e] cursor-pointer"
+            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#E10600] cursor-pointer"
           />
           <input
             type="range"
@@ -126,14 +126,14 @@ export default function FilterSidebar({
             min={0} max={PRICE_MAX} step={0.1}
             value={priceRange[1]}
             onChange={(e) => onPriceRangeChange([priceRange[0], parseFloat(e.target.value)])}
-            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#f7931e] cursor-pointer"
+            className="w-full h-1.5 rounded-full appearance-none bg-neutral-200 dark:bg-neutral-700 accent-[#E10600] cursor-pointer"
           />
         </div>
       </div>
 
       {/* Brand */}
       <div className="space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f7931e]">Brand</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Brand</p>
         <div className="flex flex-wrap gap-2 max-h-52 overflow-y-auto">
           {brands.map((brand) => (
             <button
@@ -143,8 +143,8 @@ export default function FilterSidebar({
               onClick={() => handleBrandToggle(brand)}
               className={`px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide rounded-full border transition-all duration-200 ${
                 selectedBrands.includes(brand)
-                  ? "bg-[#f7931e] border-[#f7931e] text-white"
-                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-[#f7931e]/50 hover:text-[#f7931e]"
+                  ? "bg-[#E10600] border-[#E10600] text-white"
+                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:border-[#E10600]/50 hover:text-[#E10600]"
               }`}
             >
               {brand}
@@ -155,7 +155,7 @@ export default function FilterSidebar({
 
       {/* Year */}
       <div className="space-y-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f7931e]">Year</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E10600]">Year</p>
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
@@ -163,8 +163,8 @@ export default function FilterSidebar({
             onClick={() => onYearChange(null)}
             className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
               selectedYear === null
-                ? "bg-[#f7931e] border-[#f7931e] text-white"
-                : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#f7931e]/40"
+                ? "bg-[#E10600] border-[#E10600] text-white"
+                : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#E10600]/40"
             }`}
           >
             All
@@ -177,8 +177,8 @@ export default function FilterSidebar({
               onClick={() => onYearChange(opt.value)}
               className={`py-2 text-[10px] font-bold uppercase tracking-tight rounded-lg border transition-all ${
                 selectedYear === opt.value
-                  ? "bg-[#f7931e] border-[#f7931e] text-white"
-                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#f7931e]/40"
+                  ? "bg-[#E10600] border-[#E10600] text-white"
+                  : "bg-neutral-100 dark:bg-neutral-900/50 border-neutral-200 dark:border-neutral-700 text-neutral-500 hover:border-[#E10600]/40"
               }`}
             >
               {opt.label}
@@ -191,8 +191,8 @@ export default function FilterSidebar({
       <button
         type="button"
         onClick={handleReset}
-        className="w-full py-3 bg-gradient-to-r from-[#f7931e] to-[#e6851a] text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-lg hover:brightness-110 active:scale-[0.98] transition-all"
-        style={{ fontFamily: "'Noto Serif', serif" }}
+        className="w-full py-3 bg-gradient-to-r from-[#E10600] to-[#9E0000] text-white text-[11px] font-black uppercase tracking-[0.2em] rounded-lg hover:brightness-110 active:scale-[0.98] transition-all"
+        style={{ fontFamily: "var(--font-display)" }}
       >
         Reset Filters
       </button>
@@ -206,7 +206,7 @@ export default function FilterSidebar({
         <div className="mb-2">
           <h2
             className="text-2xl font-black italic tracking-tight text-black dark:text-white"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Filters
           </h2>
@@ -226,9 +226,9 @@ export default function FilterSidebar({
             <Button
               variant="outline"
               className="w-full flex items-center justify-center gap-2 h-11 text-sm font-bold uppercase tracking-widest border-neutral-300 dark:border-neutral-700 bg-white/60 dark:bg-neutral-900/50 backdrop-blur-sm rounded-xl"
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
             >
-              <SlidersHorizontal className="h-4 w-4 text-[#f7931e]" />
+              <SlidersHorizontal className="h-4 w-4 text-[#E10600]" />
               <span className="text-black dark:text-white">Filters</span>
             </Button>
           </SheetTrigger>
@@ -236,7 +236,7 @@ export default function FilterSidebar({
             <SheetHeader>
               <SheetTitle
                 className="text-xl font-black italic tracking-tight text-black dark:text-white"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Filters
               </SheetTitle>

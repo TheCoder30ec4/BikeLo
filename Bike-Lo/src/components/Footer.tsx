@@ -336,13 +336,13 @@ export default function Footer() {
         }
 
         .footer-logo-text {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display);
           font-size: 2.5rem;
           font-weight: 700;
         }
 
         .footer-description {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display);
           font-size: 0.875rem;
           line-height: 1.7;
           color: #4a4a4a;
@@ -377,13 +377,13 @@ export default function Footer() {
           height: 40px;
           border-radius: 50%;
           background: rgba(247, 147, 30, 0.1);
-          color: #f7931e;
+          color: #E10600;
           border: 1px solid rgba(247, 147, 30, 0.3);
           transition: all 0.3s ease;
         }
 
         .social-icon:hover {
-          background: #f7931e;
+          background: #E10600;
           color: white;
           transform: translateY(-2px);
         }
@@ -423,12 +423,12 @@ export default function Footer() {
         }
 
         .cta-call {
-          background: #f7931e !important;
+          background: #E10600 !important;
           color: white !important;
           border: none !important;
           padding: 12px 20px !important;
           border-radius: 25px !important;
-          font-family: 'Noto Serif', serif !important;
+          font-family: var(--font-display) !important;
           font-weight: 600 !important;
           display: flex !important;
           align-items: center !important;
@@ -436,7 +436,7 @@ export default function Footer() {
         }
 
         .cta-call:hover {
-          background: #e6851a !important;
+          background: #9E0000 !important;
         }
 
         .cta-outline {
@@ -445,7 +445,7 @@ export default function Footer() {
           border: 1px solid rgba(247, 147, 30, 0.5) !important;
           padding: 12px 20px !important;
           border-radius: 25px !important;
-          font-family: 'Noto Serif', serif !important;
+          font-family: var(--font-display) !important;
           font-weight: 500 !important;
         }
 
@@ -455,9 +455,9 @@ export default function Footer() {
         }
 
         .cta-outline:hover {
-          border-color: #f7931e !important;
+          border-color: #E10600 !important;
           background: rgba(247, 147, 30, 0.1) !important;
-          color: #f7931e !important;
+          color: #E10600 !important;
         }
 
         .dark .cta-outline:hover {
@@ -476,7 +476,7 @@ export default function Footer() {
         }
 
         .footer-heading {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display);
           font-size: 0.8rem;
           font-weight: 700;
           letter-spacing: 0.05em;
@@ -511,7 +511,7 @@ export default function Footer() {
         }
 
         .footer-link:hover {
-          color: #f7931e;
+          color: #E10600;
         }
 
         /* Locations Section */
@@ -526,7 +526,7 @@ export default function Footer() {
         }
 
         .location-heading {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display);
           font-size: 0.75rem;
           font-weight: 700;
           letter-spacing: 0.05em;

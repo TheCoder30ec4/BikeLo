@@ -82,10 +82,10 @@ export default function BuySellSection() {
               onClick={() => setActiveTab("buy")}
               className={`px-6 sm:px-8 py-2 sm:py-3 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 ${
                 activeTab === "buy"
-                  ? "bg-[#f7931e] text-white"
-                  : "bg-transparent text-gray-600 dark:text-gray-400 hover:text-[#f7931e]"
+                  ? "bg-[#E10600] text-white"
+                  : "bg-transparent text-gray-600 dark:text-gray-400 hover:text-[#E10600]"
               }`}
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
               role="tab"
               aria-selected={activeTab === "buy"}
               aria-controls="buy-panel"
@@ -96,10 +96,10 @@ export default function BuySellSection() {
               onClick={() => setActiveTab("sell")}
               className={`px-6 sm:px-8 py-2 sm:py-3 rounded-full text-sm sm:text-base font-semibold transition-all duration-300 ${
                 activeTab === "sell"
-                  ? "bg-[#f7931e] text-white"
-                  : "bg-transparent text-gray-600 dark:text-gray-400 hover:text-[#f7931e]"
+                  ? "bg-[#E10600] text-white"
+                  : "bg-transparent text-gray-600 dark:text-gray-400 hover:text-[#E10600]"
               }`}
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
               role="tab"
               aria-selected={activeTab === "sell"}
               aria-controls="sell-panel"
@@ -122,7 +122,7 @@ export default function BuySellSection() {
             {/* Section Heading */}
             <h2
               className="text-2xl sm:text-3xl lg:text-4xl font-bold text-black dark:text-white text-center mb-8 lg:mb-10"
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              style={{ fontFamily: "var(--font-display)" }}
             >
               Bikelo Benefits
             </h2>
@@ -132,7 +132,7 @@ export default function BuySellSection() {
               {benefits.map((benefit, index) => (
                 <div
                   key={benefit.id}
-                  className="benefit-card border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-md hover:border-[#f7931e] transition-all duration-300 group"
+                  className="benefit-card border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden hover:shadow-md hover:border-[#E10600] transition-all duration-300 group"
                   style={{ 
                     animationDelay: `${index * 0.1}s`,
                     backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined
@@ -158,8 +158,8 @@ export default function BuySellSection() {
                     style={{ backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined }}
                   >
                     <h3
-                      className="text-base font-bold text-black dark:text-white mb-2 group-hover:text-[#f7931e] transition-colors duration-300"
-                      style={{ fontFamily: "'Noto Serif', serif" }}
+                      className="text-base font-bold text-black dark:text-white mb-2 group-hover:text-[#E10600] transition-colors duration-300"
+                      style={{ fontFamily: "var(--font-display)" }}
                     >
                       {benefit.title}
                     </h3>
@@ -175,16 +175,16 @@ export default function BuySellSection() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
               <Link to="/bikes">
                 <Button
-                  className="bg-[#f7931e] hover:bg-[#e6851a] text-white font-semibold px-8 py-3 text-base rounded-lg hover:scale-105 transition-transform duration-300"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  className="bg-[#E10600] hover:bg-[#9E0000] text-white font-semibold px-8 py-3 text-base rounded-lg hover:scale-105 transition-transform duration-300"
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   Browse Bikes
                 </Button>
               </Link>
               <Link
                 to="/about"
-                className="text-[#f7931e] font-medium hover:underline flex items-center gap-1"
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                className="text-[#E10600] font-medium hover:underline flex items-center gap-1"
+                style={{ fontFamily: "var(--font-display)" }}
               >
                 Learn more
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -217,13 +217,13 @@ export default function BuySellSection() {
                     className="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center mb-4 hover:scale-110 transition-transform duration-300 shadow-lg"
                     aria-label="Play video"
                   >
-                    <svg className="w-6 h-6 text-[#f7931e] ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-6 h-6 text-[#E10600] ml-1" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z" />
                     </svg>
                   </button>
                   <p
                     className="text-white text-xl sm:text-2xl font-bold text-center px-4"
-                    style={{ fontFamily: "'Noto Serif', serif" }}
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
                     Sell your bike for the
                     <br />
@@ -237,7 +237,7 @@ export default function BuySellSection() {
                 {/* Heading */}
                 <h2
                   className="text-xl sm:text-2xl lg:text-3xl font-bold text-black dark:text-white mb-4"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   Select your bike brand to get started
                 </h2>
@@ -246,7 +246,7 @@ export default function BuySellSection() {
                 <div className="flex flex-wrap gap-4 sm:gap-6 mb-6">
                   {sellingPoints.map((point, index) => (
                     <div key={index} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                      <span className="text-[#f7931e]">{point.icon}</span>
+                      <span className="text-[#E10600]">{point.icon}</span>
                       <span>{point.text}</span>
                     </div>
                   ))}
@@ -260,8 +260,8 @@ export default function BuySellSection() {
                       onClick={() => setSelectedBrand(brand.id)}
                       className={`brand-card p-3 sm:p-4 dark:bg-transparent border rounded-lg flex flex-col items-center justify-center gap-2 transition-all duration-300 hover:shadow-md ${
                         selectedBrand === brand.id
-                          ? "border-[#f7931e] shadow-md"
-                          : "border-gray-300 dark:border-gray-700 hover:border-[#f7931e]"
+                          ? "border-[#E10600] shadow-md"
+                          : "border-gray-300 dark:border-gray-700 hover:border-[#E10600]"
                       }`}
                       style={{ backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined }}
                     >
@@ -278,12 +278,12 @@ export default function BuySellSection() {
                   ))}
                   {/* More Button */}
                   <button
-                    className="p-3 sm:p-4 dark:bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg flex items-center justify-center transition-all duration-300 hover:border-[#f7931e] hover:shadow-md"
+                    className="p-3 sm:p-4 dark:bg-transparent border border-gray-300 dark:border-gray-700 rounded-lg flex items-center justify-center transition-all duration-300 hover:border-[#E10600] hover:shadow-md"
                     style={{ backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined }}
                   >
                     <span
                       className="text-sm font-bold text-black dark:text-white"
-                      style={{ fontFamily: "'Noto Serif', serif" }}
+                      style={{ fontFamily: "var(--font-display)" }}
                     >
                       MORE
                     </span>
@@ -292,8 +292,8 @@ export default function BuySellSection() {
 
                 {/* CTA Button */}
                 <Button
-                  className="w-full bg-[#f7931e] hover:bg-[#e6851a] text-white font-semibold py-4 text-base rounded-lg hover:scale-[1.02] transition-transform duration-300"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  className="w-full bg-[#E10600] hover:bg-[#9E0000] text-white font-semibold py-4 text-base rounded-lg hover:scale-[1.02] transition-transform duration-300"
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   Get Price
                 </Button>
