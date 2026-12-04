@@ -19,10 +19,11 @@ def _configure_logging() -> None:
         root.addHandler(handler)
 
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
@@ -34,7 +35,7 @@ from controllers.sell_listing_controller import router as sell_listing_router
 from controllers.user_controller import router as user_router
 from controllers.lead_controller import router as lead_router
 from controllers.spare_part_controller import router as spare_part_router
-from DataBase.core import init_db
+from DataBase.core import db_dependency
 from utils.rate_limit import limiter
 
 _configure_logging()
@@ -44,7 +45,6 @@ _configure_logging()
 async def lifespan(app: FastAPI):
     _configure_logging()
     validate_runtime_settings()
-    init_db()
     Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
     (Path(settings.UPLOAD_DIR) / "bikes").mkdir(parents=True, exist_ok=True)
     (Path(settings.UPLOAD_DIR) / "spare_parts").mkdir(parents=True, exist_ok=True)
@@ -57,22 +57,23 @@ app = FastAPI(title="BikeLo API", lifespan=lifespan)
 # CORS: allow frontend (Vite default dev origin) to call the API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "https://www.bike-lo.com",
-        "https://bike-lo-izsi.vercel.app",
-    ],
-    allow_origin_regex=r"https://bike-lo-izsi.*\.vercel\.app",
-    allow_credentials=True,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=False,  # auth is Bearer header, not cookies
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],
 )
 
 # Rate limiting (login/signup: 5/minute per IP)
 app.state.limiter = limiter
 app.add_middleware(SlowAPIMiddleware)
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+async def _rate_limited(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return JSONResponse(status_code=429, content={"detail": "Too many requests"})
+
+
+app.add_exception_handler(RateLimitExceeded, _rate_limited)
 
 # Auth routes: /auth/signup, /auth/login, /auth/refresh, /auth/me
 app.include_router(auth_router)
@@ -89,11 +90,10 @@ app.include_router(lead_router)
 # Spare Part routes
 app.include_router(spare_part_router)
 
-# Serve uploaded images (ensure dirs exist)
-Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
-(Path(settings.UPLOAD_DIR) / "bikes").mkdir(parents=True, exist_ok=True)
-(Path(settings.UPLOAD_DIR) / "spare_parts").mkdir(parents=True, exist_ok=True)
-app.mount("/static", StaticFiles(directory=settings.UPLOAD_DIR), name="static")
+# Serve ONLY public images. sell_bikes/ (owner documents) is never mounted; see /sell-bikes/{id}/documents/{kind}.
+for _sub in ("bikes", "spare_parts"):
+    (Path(settings.UPLOAD_DIR) / _sub).mkdir(parents=True, exist_ok=True)
+    app.mount(f"/static/{_sub}", StaticFiles(directory=Path(settings.UPLOAD_DIR) / _sub), name=f"static_{_sub}")
 
 
 @app.get("/")
@@ -101,13 +101,22 @@ def root():
     return {"message": "BikeLo API", "docs": "/docs"}
 
 
+@app.get("/healthz")
+def healthz(db: db_dependency):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        logging.getLogger(__name__).exception("healthz DB check failed")
+        return JSONResponse(status_code=503, content={"status": "degraded", "db": "error"})
+    return {"status": "ok", "db": "ok"}
+
+
 def main():
     import uvicorn
 
-    import os
-
-    is_development = os.getenv("DEPLOYMENT", "False").lower() not in ("true", "1", "yes")
-    uvicorn.run("main:app", host="0.0.0.0", port=settings.APP_PORT, reload=is_development)
+    # reload only when DEPLOYMENT is explicitly set to a false value; unset = safe (no reload)
+    reload = os.getenv("DEPLOYMENT", "").strip().lower() in ("false", "0", "no")
+    uvicorn.run("main:app", host="0.0.0.0", port=settings.APP_PORT, reload=reload)
 
 
 if __name__ == "__main__":

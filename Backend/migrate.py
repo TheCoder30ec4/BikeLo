@@ -1,59 +1,69 @@
-import time
-import psycopg2
-from DataBase.core import init_db, get_psycopg2_connection
+"""Schema owner: creates missing tables, adds missing columns, rewrites legacy URLs. Exits 1 on any failure.
 
-def run_migrations():
-    # 1. Wait for DB to be ready
-    print("Waiting for database to be ready...")
-    max_retries = 30
-    retry_count = 0
-    while retry_count < max_retries:
+Sell-bike documents: files stay on disk under UPLOAD_DIR/sell_bikes/<id>/ but that folder is no longer
+mounted at /static. Rows holding legacy `/static/sell_bikes/...` URLs are rewritten to the API path
+`/sell-bikes/<id>/documents/<invoice|rc_card>` (served to owner/admin only). No file move is needed.
+"""
+import logging
+import sys
+import time
+
+from DataBase.core import get_psycopg2_connection, init_db
+
+logger = logging.getLogger("migrate")
+
+STATEMENTS = [
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE",
+    "ALTER TABLE bikes ADD COLUMN IF NOT EXISTS is_new BOOLEAN NOT NULL DEFAULT FALSE",
+    "ALTER TABLE bikes ADD COLUMN IF NOT EXISTS description TEXT",
+    "ALTER TABLE bikes ADD COLUMN IF NOT EXISTS is_ad BOOLEAN NOT NULL DEFAULT FALSE",
+    (
+        "UPDATE sell_bikes SET invoice_url = '/sell-bikes/' || id || '/documents/invoice' "
+        "WHERE invoice_url LIKE '/static/sell_bikes/%'"
+    ),
+    (
+        "UPDATE sell_bikes SET rc_card_url = '/sell-bikes/' || id || '/documents/rc_card' "
+        "WHERE rc_card_url LIKE '/static/sell_bikes/%'"
+    ),
+]
+
+
+def run_migrations(max_retries: int = 30) -> None:
+    logger.info("Waiting for database to be ready...")
+    for _ in range(max_retries):
         try:
-            conn = get_psycopg2_connection()
-            conn.close()
-            print("✅ Database is ready!")
+            get_psycopg2_connection().close()
+            logger.info("Database is ready")
             break
         except Exception:
-            retry_count += 1
             time.sleep(1)
     else:
-        print("❌ Database connection timed out. Exiting.")
-        return
+        logger.error("Database connection timed out")
+        sys.exit(1)
 
-    # 2. Create any brand NEW tables that don't exist yet
-    print("Creating new tables if they don't exist...")
-    init_db()
-    
-    # 3. Alter existing tables to add missing columns
-    print("Updating existing tables with new columns...")
-    
+    try:
+        init_db()
+    except Exception:
+        logger.exception("Creating tables failed")
+        sys.exit(1)
+
     conn = get_psycopg2_connection()
     conn.autocommit = True
     cursor = conn.cursor()
-    
     try:
-        # Add is_verified to users
-        cursor.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE;")
-        print("✅ Added 'is_verified' column to 'users' table.")
-        
-        # Add is_new to bikes
-        cursor.execute("ALTER TABLE bikes ADD COLUMN IF NOT EXISTS is_new BOOLEAN NOT NULL DEFAULT FALSE;")
-        print("✅ Added 'is_new' column to 'bikes' table.")
-        
-        # Add description to bikes
-        cursor.execute("ALTER TABLE bikes ADD COLUMN IF NOT EXISTS description TEXT;")
-        print("✅ Added 'description' column to 'bikes' table.")
-        
-        # Add is_ad to bikes
-        cursor.execute("ALTER TABLE bikes ADD COLUMN IF NOT EXISTS is_ad BOOLEAN NOT NULL DEFAULT FALSE;")
-        print("✅ Added 'is_ad' column to 'bikes' table.")
-        
-    except Exception as e:
-        print(f"❌ Error updating tables: {e}")
+        for stmt in STATEMENTS:
+            try:
+                cursor.execute(stmt)
+                logger.info("OK: %s", stmt[:80])
+            except Exception:
+                logger.exception("Migration statement failed: %s", stmt[:80])
+                sys.exit(1)
     finally:
         cursor.close()
         conn.close()
 
+
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
     run_migrations()
-    print("Migration complete! You can start the server now.")
+    logger.info("Migration complete")
