@@ -30,10 +30,17 @@ All variables are read in `Backend/config.py` (`Settings`), except where noted.
 | `APP_PORT` | no | `8000` | `8000` | no | default | default | `8000` | `8000` | Container listens on 8000. Coolify "Ports Exposes" = 8000. |
 | `LOG_LEVEL` | no | `INFO` | `INFO` / `DEBUG` | no | `DEBUG` | `INFO` | `INFO` | `INFO` | |
 | `DEPLOYMENT` | yes in deployed envs | `False` (so dev and uvicorn reload are on) | `true` | no | unset | unset | `true` | `true` | Read in `Backend/main.py`, not config.py. When it is `true`, uvicorn reload is disabled. |
-| `SEND_OTP_WEBHOOK_URL` | yes | `https://n8n.ch-varun.xyz/webhook/send-mail` | `https://n8n.example.com/webhook/send-mail` | no (URL), but treat as internal | .env | dummy `http://localhost:9/otp` (tests mock HTTP) | Coolify env | Coolify env | Called only by the backend. |
-| `VERIFY_OTP_WEBHOOK_URL` | yes | `https://n8n.ch-varun.xyz/webhook/verify-otp` | `https://n8n.example.com/webhook/verify-otp` | no | .env | dummy | Coolify env | Coolify env | The browser no longer calls it (frontend uses `POST /auth/verify-otp`). |
-| `LEAD_CAPTURE_WEBHOOK_URL` | yes | `https://n8n.ch-varun.xyz/webhook/lead-capture` | `https://n8n.example.com/webhook/lead-capture` | no | .env | dummy | Coolify env | Coolify env | |
-| `N8N_WEBHOOK_SECRET` | yes in staging and production (**NEW**) | `""` (no header sent when empty, local only) | `openssl rand -hex 32` | yes | optional | dummy `ci-secret` | Coolify env | Coolify env | Sent as header `X-Webhook-Secret: <value>` on every n8n call. The n8n workflows must reject requests without it. |
+| `MAIL_BACKEND` | no | `console` | `smtp` | no | .env | unset (console) | Coolify env `smtp` | Coolify env `smtp` | Must be `smtp` or `console`. Startup fails on any other value. |
+| `MAIL_ALLOW_CONSOLE` | no | `false` | `false` | no | optional | unset | unset | unset | When `DEPLOYMENT=true`, `MAIL_BACKEND=console` is refused unless this is `true`. |
+| `MAIL_FROM` | yes when `MAIL_BACKEND=smtp` | `""` | `no-reply@2trueprice.com` | no | .env | unset | Coolify env | Coolify env | Sender address. SMTP mode needs `SMTP_HOST` and (`MAIL_FROM` or `SMTP_USERNAME`). |
+| `MAIL_FROM_NAME` | no | `2TruePrice` | `2TruePrice` | no | optional | unset | optional | optional | Sender display name. |
+| `SMTP_HOST` | yes when `MAIL_BACKEND=smtp` | `""` | `smtp.example.com` | no | .env | unset | Coolify env | Coolify env | |
+| `SMTP_PORT` | no | `587` | `587` | no | optional | unset | Coolify env | Coolify env | Use `465` with `SMTP_USE_SSL=true`. |
+| `SMTP_USERNAME` | no | `""` | `apikey` | yes | .env | unset | Coolify env (Is secret) | Coolify env (Is secret) | Treat as a credential. |
+| `SMTP_PASSWORD` | no | `""` | (provider password or API key) | yes | .env | unset | Coolify env (Is secret) | Coolify env (Is secret) | |
+| `SMTP_USE_SSL` | no | `false` | `false` | no | optional | unset | optional | optional | Implicit TLS (SMTPS, usually port 465). |
+| `SMTP_STARTTLS` | no | `true` | `true` | no | optional | unset | optional | optional | STARTTLS upgrade (usually port 587). Accepts `true`, `1`, `yes`. |
+| `SMTP_TIMEOUT` | no | `10` | `10` | no | optional | unset | optional | optional | Seconds. |
 | `COMPANY_LEAD_INBOX` | yes in staging and production (**NEW**) | `""` (startup fails in deployed envs if empty when `DEPLOYMENT=true`) | `leads@2trueprice.com` | no | .env (your own inbox) | `leads@example.com` | Coolify env (team test inbox) | Coolify env | The only recipient of lead emails. The client can never choose the recipient. |
 | `CORS_ORIGINS` | yes in deployed envs (**NEW**) | `http://localhost:5173,http://127.0.0.1:5173` | `https://<web-uuid>.<ip>.sslip.io,https://2trueprice.com,https://www.2trueprice.com` | no | default | default | Coolify env = web generated URL | Coolify env = prod web URL(s) | Comma-separated exact origins, whitespace trimmed, no trailing slash. No regex. The Vercel regex is removed. |
 | `FORWARDED_ALLOW_IPS` | yes in deployed envs (**NEW**, read by uvicorn, not config.py) | uvicorn default `127.0.0.1` | `*` behind the Coolify/Caddy proxy (container not publicly exposed), or the proxy network CIDR such as `10.0.0.0/8` | no | unset | unset | Coolify env | Coolify env | Required so that `--proxy-headers` trusts `X-Forwarded-For`. Rate limits then key on the real client IP. |
@@ -52,7 +59,7 @@ Vite inlines `VITE_*` at **build time**. Changing one requires a rebuild and red
 |---|---|---|---|---|---|---|---|---|
 | `VITE_API_URL` | yes | `http://localhost:8000` (local), `https://<api-uuid>.<ip>.sslip.io` (staging) | no (public in bundle) | `Bike-Lo/.env` | job env `http://localhost:8000` for `vite build` | Coolify **build arg** = staging api URL | Coolify **build arg** = prod api URL | No trailing slash. There is no hardcoded fallback other than `http://localhost:8000` in dev, and the `0.0.0.0:8001` fallback is removed. Dockerfile: `ARG VITE_API_URL` then `ENV VITE_API_URL=$VITE_API_URL` before `npm run build`. |
 
-There are no other `VITE_*` variables. The n8n URLs must **not** appear in the web bundle.
+There are no other `VITE_*` variables. No mail or SMTP settings may appear in the web bundle.
 
 ## 3. CI/CD (GitHub Actions)
 
@@ -70,11 +77,11 @@ There are no other `VITE_*` variables. The n8n URLs must **not** appear in the w
 | `PROD_WEB_URL` | GH variable | env `production` | sslip.io URL until M3, then `https://2trueprice.com` | smoke step | |
 | `GITHUB_TOKEN` | built-in | - | - | ci, codeql, PR tooling | No setup needed. |
 
-CI job env for the backend tests (set inline in `ci.yml`; these are not secrets): `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/test`, `JWT_SECRET_KEY=ci-only-not-secret-<random>`, `N8N_WEBHOOK_SECRET=ci-secret`, `COMPANY_LEAD_INBOX=leads@example.com`, `UPLOAD_DIR=/tmp/uploads`, and webhook URLs pointing to an unroutable host. Tests must mock outbound HTTP.
+CI job env for the backend tests (set inline in `ci.yml`; these are not secrets): `DATABASE_URL=postgresql://postgres:postgres@localhost:5432/test`, `JWT_SECRET_KEY=ci-only-not-secret-<random>`, `COMPANY_LEAD_INBOX=leads@example.com`, `UPLOAD_DIR=/tmp/uploads`. Tests must not send real mail.
 
 ## 4. Rules
 
 1. Secrets never go in git, Dockerfiles, image layers or `VITE_*`. `.env` stays gitignored and `.env.example` holds placeholders only.
-2. Staging and production use different values for `JWT_SECRET_KEY`, `N8N_WEBHOOK_SECRET`, `ADMIN_PASSWORD` and the DB credentials.
+2. Staging and production use different values for `JWT_SECRET_KEY`, `SMTP_PASSWORD`, `ADMIN_PASSWORD` and the DB credentials.
 3. When a custom domain is attached (M3), update `CORS_ORIGINS` and `API_BASE_URL` (api), `VITE_API_URL` (web build arg, then redeploy), and the `*_URL` GH variables. No code change is needed.
 4. A new variable must be added to this file in the same PR that introduces it.
