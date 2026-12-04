@@ -9,6 +9,12 @@ PW = "Passw0rd!test"
 OTP = {"verify-otp": "123456"}
 
 
+def _code(db, email, purpose):
+    from services import otp_service
+
+    return otp_service.issue(db, email, purpose)
+
+
 def _login(client, u):
     r = client.post("/auth/login", json={"email": u.email, "password": PW})
     assert r.status_code == 200, r.text
@@ -27,7 +33,7 @@ def _login(client, u):
         ("/auth/logout", {"refresh_token": "x"}, 20),
     ],
 )
-def test_rate_limited(client, n8n, path, body, limit):
+def test_rate_limited(client, outbox, path, body, limit):
     codes = [client.post(path, json=body).status_code for _ in range(limit + 1)]
     assert codes[-1] == 429
     assert 429 not in codes[:-1]
@@ -43,7 +49,7 @@ def test_swagger_token_rate_limited(client, make_user):
 
 
 # 2. client IP key -----------------------------------------------------------
-def test_spoofed_cf_ip_does_not_split_bucket(client, n8n):
+def test_spoofed_cf_ip_does_not_split_bucket(client, outbox):
     def hit(ip):
         return client.post(
             "/auth/forgot-password", json={"email": "a@b.co"}, headers={"CF-Connecting-IP": ip}
@@ -63,7 +69,7 @@ def test_key_func_uses_client_host():
 
 
 # 3. email normalisation -----------------------------------------------------
-def test_signup_email_normalised_and_duplicate_detected(client, n8n):
+def test_signup_email_normalised_and_duplicate_detected(client, outbox):
     body = {"name": "A", "email": "  Mixed@Example.COM ", "password": PW, "phone": "9000000001"}
     r = client.post("/auth/signup", json=body)
     assert r.status_code == 201, r.text
@@ -78,9 +84,10 @@ def test_login_email_case_insensitive(client, make_user):
     assert r.status_code == 200
 
 
-def test_verify_email_case_insensitive(client, make_user, n8n, db):
+def test_verify_email_case_insensitive(client, make_user, outbox, db):
     u = make_user(verified=False, email="v@example.com")
-    r = client.post("/auth/verify-otp", json={"email": "V@EXAMPLE.com", **OTP})
+    code = _code(db, u.email, "signup")
+    r = client.post("/auth/verify-otp", json={"email": "V@EXAMPLE.com", "verify-otp": code})
     assert r.status_code == 200
     db.refresh(u)
     assert u.is_verified
@@ -104,25 +111,26 @@ def test_login_unknown_user_runs_bcrypt(client, monkeypatch):
     assert calls == [svc.DUMMY_HASH]
 
 
-def test_forgot_same_response_known_unknown_and_webhook_down(client, make_user, n8n):
+def test_forgot_same_response_known_unknown_and_mail_down(client, make_user, outbox):
     u = make_user()
     a = client.post("/auth/forgot-password", json={"email": u.email})
-    n8n.set("send", status=500)
+    outbox.fail = True
     b = client.post("/auth/forgot-password", json={"email": u.email})
     c = client.post("/auth/forgot-password", json={"email": "nobody@example.com"})
     assert a.status_code == b.status_code == c.status_code == 200
     assert a.json() == b.json() == c.json()
 
 
-def test_verify_otp_unknown_same_as_wrong_otp(client, make_user, n8n):
+def test_verify_otp_unknown_same_as_wrong_otp(client, make_user, outbox, db):
     u = make_user(verified=False)
-    n8n.set("verify", json={"verified": False})
-    a = client.post("/auth/verify-otp", json={"email": u.email, **OTP})
+    code = _code(db, u.email, "signup")
+    wrong = "000000" if code != "000000" else "111111"
+    a = client.post("/auth/verify-otp", json={"email": u.email, "verify-otp": wrong})
     b = client.post("/auth/verify-otp", json={"email": "nobody@example.com", **OTP})
     assert (a.status_code, a.json()) == (b.status_code, b.json()) == (400, {"detail": "Invalid or expired OTP"})
 
 
-def test_resend_uniform(client, make_user, n8n):
+def test_resend_uniform(client, make_user, outbox):
     unverified = make_user(verified=False)
     verified = make_user()
     rs = [
@@ -131,7 +139,8 @@ def test_resend_uniform(client, make_user, n8n):
     ]
     assert {r.status_code for r in rs} == {202}
     assert rs[0].json() == rs[1].json() == rs[2].json()
-    assert len(n8n.calls_to("send")) == 1
+    assert len(outbox.messages) == 1
+    assert outbox.to(unverified.email)
 
 
 # 5. refresh -------------------------------------------------------------------
@@ -186,7 +195,7 @@ def test_refresh_query_takes_row_lock(db, make_user):
 
 
 # 6. passwords -----------------------------------------------------------------
-def test_signup_password_over_72_bytes_is_422(client, n8n):
+def test_signup_password_over_72_bytes_is_422(client, outbox):
     pw = "é" * 40  # 40 chars, 80 bytes
     r = client.post(
         "/auth/signup", json={"name": "A", "email": "a@example.com", "password": pw, "phone": "9000000001"}
@@ -194,7 +203,7 @@ def test_signup_password_over_72_bytes_is_422(client, n8n):
     assert r.status_code == 422
 
 
-def test_reset_password_over_72_bytes_is_422(client, n8n):
+def test_reset_password_over_72_bytes_is_422(client, outbox):
     r = client.post("/auth/reset-password", json={"email": "a@example.com", **OTP, "new_password": "é" * 40})
     assert r.status_code == 422
 
@@ -212,79 +221,64 @@ def test_login_long_password_is_401_not_500(client, make_user):
 
 
 # 7. signup --------------------------------------------------------------------
-def test_signup_no_tokens_and_user_unverified(client, n8n, db):
+def test_signup_no_tokens_and_user_unverified(client, outbox, db):
     r = client.post(
         "/auth/signup", json={"name": "A", "email": "new@example.com", "password": PW, "phone": "9000000001"}
     )
     assert r.status_code == 201
     assert set(r.json()) == {"message", "email"}
     assert not db.query(User).filter_by(email="new@example.com").one().is_verified
-    assert len(n8n.calls_to("send")) == 1
+    assert len(outbox.to("new@example.com")) == 1
 
 
-def test_signup_otp_failure_keeps_user(client, n8n, db):
-    n8n.set("send", status=500)
+def test_signup_otp_failure_keeps_user(client, outbox, db):
+    outbox.fail = True
     r = client.post(
         "/auth/signup", json={"name": "A", "email": "new@example.com", "password": PW, "phone": "9000000001"}
     )
     assert r.status_code == 201
     assert "resend" in r.json()["message"].lower()
     assert db.query(User).filter_by(email="new@example.com").count() == 1
+    # failed send must not leave a live code that blocks an immediate resend
+    outbox.fail = False
+    assert client.post("/auth/resend-otp", json={"email": "new@example.com"}).status_code == 202
+    assert len(outbox.to("new@example.com")) == 1
 
 
-def test_webhook_secret_header(client, n8n, monkeypatch):
-    import services.auth_service as svc
-
-    class _S:  # config.Settings may not define the field yet (added by T5)
-        SEND_OTP_WEBHOOK_URL = svc.settings.SEND_OTP_WEBHOOK_URL
-        N8N_WEBHOOK_SECRET = "s3"
-
-    monkeypatch.setattr(svc, "settings", _S)
-    client.post(
-        "/auth/signup", json={"name": "A", "email": "n@example.com", "password": PW, "phone": "9000000001"}
-    )
-    assert n8n.calls_to("send")[0].request.headers["X-Webhook-Secret"] == "s3"
+# 8. OTP end to end ------------------------------------------------------------
+def test_signup_verify_flow(client, outbox, db):
+    body = {"name": "A", "email": "flow@example.com", "password": PW, "phone": "9000000001"}
+    assert client.post("/auth/signup", json=body).status_code == 201
+    assert client.post("/auth/login", json={"email": "flow@example.com", "password": PW}).status_code == 403
+    code = outbox.last_code("flow@example.com")
+    r = client.post("/auth/verify-otp", json={"email": "flow@example.com", "verify-otp": code})
+    assert r.status_code == 200
+    assert client.post("/auth/login", json={"email": "flow@example.com", "password": PW}).status_code == 200
 
 
-# 8. strict OTP ----------------------------------------------------------------
-@pytest.mark.parametrize(
-    "resp",
-    [
-        {"json": "ok"},
-        {"json": True},
-        {"json": {"status": "ok"}},
-        {"json": {"ok": True}},
-        {"json": {"verified": "true"}},
-        {"json": {"verified": False}},
-        {"json": {}},
-    ],
-)
-def test_verify_rejects_non_explicit_success(client, make_user, n8n, db, resp):
+def test_signup_code_cannot_reset_password(client, make_user, db):
+    u = make_user()
+    code = _code(db, u.email, "signup")
+    r = client.post("/auth/reset-password", json={"email": u.email, "verify-otp": code, "new_password": "Newpassw0rd!"})
+    assert r.status_code == 400
+
+
+def test_wrong_code_rejected_and_user_stays_unverified(client, make_user, db):
     u = make_user(verified=False)
-    n8n.set("verify", **resp)
-    assert client.post("/auth/verify-otp", json={"email": u.email, **OTP}).status_code == 400
+    code = _code(db, u.email, "signup")
+    wrong = "000000" if code != "000000" else "111111"
+    assert client.post("/auth/verify-otp", json={"email": u.email, "verify-otp": wrong}).status_code == 400
     db.refresh(u)
     assert not u.is_verified
 
 
-def test_verify_plain_text_ok_rejected(client, make_user, n8n):
-    u = make_user(verified=False)
-    n8n.rsps.remove("POST", n8n.URLS["verify"])
-    n8n.rsps.add("POST", n8n.URLS["verify"], body="ok", content_type="text/plain")
-    assert client.post("/auth/verify-otp", json={"email": u.email, **OTP}).status_code == 400
-
-
-def test_verify_webhook_down_is_502(client, make_user, n8n):
-    u = make_user(verified=False)
-    n8n.set("verify", status=500)
-    assert client.post("/auth/verify-otp", json={"email": u.email, **OTP}).status_code == 502
-
-
-def test_reset_password_flow_revokes_sessions(client, make_user, n8n):
+def test_reset_password_flow_revokes_sessions(client, make_user, outbox):
     u = make_user()
     t = _login(client, u)
+    assert client.post("/auth/forgot-password", json={"email": u.email}).status_code == 200
+    code = outbox.last_code(u.email)
     r = client.post(
-        "/auth/reset-password", json={"email": u.email.upper(), **OTP, "new_password": "Newpassw0rd!"}
+        "/auth/reset-password", json={"email": u.email.upper(), "verify-otp": code, "new_password": "Newpassw0rd!"}
     )
     assert r.status_code == 200
     assert client.post("/auth/refresh", json={"refresh_token": t["refresh_token"]}).status_code == 401
@@ -334,27 +328,11 @@ def test_errors_use_string_detail(client):
 
 # wire name is the alias "verify-otp"; "verify_otp" also accepted (populate_by_name)
 @pytest.mark.parametrize("key", ["verify-otp", "verify_otp"])
-def test_otp_field_alias_both_endpoints(client, make_user, n8n, key):
+def test_otp_field_alias_both_endpoints(client, make_user, db, key):
     u = make_user(verified=False)
-    assert client.post("/auth/verify-otp", json={"email": u.email, key: "123456"}).status_code == 200
-    r = client.post("/auth/reset-password", json={"email": u.email, key: "123456", "new_password": "Newpassw0rd!"})
+    code = _code(db, u.email, "signup")
+    assert client.post("/auth/verify-otp", json={"email": u.email, key: code}).status_code == 200
+    code = _code(db, u.email, "reset")
+    r = client.post("/auth/reset-password", json={"email": u.email, key: code, "new_password": "Newpassw0rd!"})
     assert r.status_code == 200
 
-
-# empty webhook URLs behave like an outage and never call requests
-def test_empty_webhook_urls_act_as_outage(client, make_user, n8n, monkeypatch):
-    import services.auth_service as svc
-
-    monkeypatch.setattr(svc.settings, "SEND_OTP_WEBHOOK_URL", "")
-    monkeypatch.setattr(svc.settings, "VERIFY_OTP_WEBHOOK_URL", "")
-    u = make_user(verified=False)
-    r = client.post(
-        "/auth/signup", json={"name": "A", "email": "e@example.com", "password": PW, "phone": "9000000001"}
-    )
-    assert r.status_code == 201 and "resend" in r.json()["message"].lower()
-    assert client.post("/auth/forgot-password", json={"email": u.email}).status_code == 200
-    assert client.post("/auth/resend-otp", json={"email": u.email}).status_code == 202
-    assert client.post("/auth/verify-otp", json={"email": u.email, **OTP}).status_code == 502
-    r = client.post("/auth/reset-password", json={"email": u.email, **OTP, "new_password": "Newpassw0rd!"})
-    assert r.status_code == 400
-    assert n8n.calls == []

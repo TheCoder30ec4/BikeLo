@@ -2,13 +2,13 @@ import logging
 import uuid
 from datetime import datetime, timedelta, timezone
 
-import requests
 from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from config import settings
 from DTOs.auth_DTO import LoginRequest, ResetPasswordRequest, SignupRequest, VerifyOTPRequest
+from services import mail_service, otp_service
 from repositories.refresh_token_repository import RefreshTokenRepository
 from repositories.user_repository import UserRepository
 from tables.users import User
@@ -38,59 +38,18 @@ class AuthService:
         self.user_repo = UserRepository(db)
         self.refresh_repo = RefreshTokenRepository(db)
 
-    @staticmethod
-    def _webhook_headers() -> dict:
-        secret = getattr(settings, "N8N_WEBHOOK_SECRET", "")
-        return {"X-Webhook-Secret": secret} if secret else {}
-
-    def _send_otp_webhook(self, email: str) -> bool:
-        payload = {"email": email}
-        if not settings.SEND_OTP_WEBHOOK_URL:
-            logger.error("SEND_OTP_WEBHOOK_URL is not configured; OTP not sent")
+    def _send_otp(self, email: str, purpose: str) -> bool:
+        """Issue + mail a code. False when skipped (cooldown) or the mail failed; never raises."""
+        code = otp_service.issue(self.db, email, purpose)
+        if code is None:
             return False
         try:
-            res = requests.post(
-                settings.SEND_OTP_WEBHOOK_URL, json=payload, headers=self._webhook_headers(), timeout=5
-            )
-            res.raise_for_status()
-            return True
-        except requests.RequestException as e:
-            logger.warning("OTP send webhook failed for %s: %s", email, e)
+            mail_service.send_otp(email, code, purpose)
+        except mail_service.MailError as e:
+            logger.error("OTP mail failed purpose=%s: %s", purpose, e)
+            otp_service.discard(self.db, email, purpose)
             return False
-
-    @staticmethod
-    def _verification_response_is_valid(response: requests.Response) -> bool:
-        """Strict: only a JSON object with a literal boolean true `verified`/`valid`/`success`.
-
-        Plain text ("ok", "true"), bare JSON bools/strings and "status" strings never pass.
-        """
-        try:
-            payload = response.json()
-        except ValueError:
-            return False
-        if not isinstance(payload, dict):
-            return False
-        return any(payload.get(k) is True for k in ("verified", "valid", "success"))
-
-    def _verify_otp_webhook(self, email: str, otp: str) -> bool | None:
-        """True/False = webhook verdict; None = webhook unreachable / non-2xx.
-
-        ponycave: the n8n webhook has no known `purpose` field, so signup and reset OTPs
-        are not separated here (same send/verify workflow). Add one when n8n supports it.
-        """
-        payload = {"email": email, "verify-otp": otp}
-        if not settings.VERIFY_OTP_WEBHOOK_URL:
-            logger.error("VERIFY_OTP_WEBHOOK_URL is not configured; OTP not verified")
-            return None
-        try:
-            res = requests.post(
-                settings.VERIFY_OTP_WEBHOOK_URL, json=payload, headers=self._webhook_headers(), timeout=5
-            )
-            res.raise_for_status()
-            return self._verification_response_is_valid(res)
-        except requests.RequestException as e:
-            logger.warning("OTP verify webhook failed for %s: %s", email, e)
-            return None
+        return True
 
     def signup(self, data: SignupRequest) -> dict:
         if self.user_repo.get_by_email(data.email):
@@ -114,13 +73,13 @@ class AuthService:
             self.db.rollback()
             raise HTTPException(status_code=400, detail="User already exists with this email")
 
-        sent = self._send_otp_webhook(user.email)
+        sent = self._send_otp(user.email, "signup")
         return {"message": SIGNUP_OK if sent else SIGNUP_OTP_FAILED, "email": user.email}
 
     def resend_otp(self, email: str) -> dict:
         user = self.user_repo.get_by_email(email)
         if user and not user.is_verified and user.status == "active":
-            self._send_otp_webhook(email)  # failure is logged; response stays uniform
+            self._send_otp(email, "signup")  # failure is logged; response stays uniform
         return {"message": RESEND_MSG}
 
     def login(self, data: LoginRequest) -> tuple[str, str]:
@@ -219,10 +178,7 @@ class AuthService:
         if user.is_verified:
             return {"message": "User is already verified"}
 
-        verdict = self._verify_otp_webhook(data.email, data.verify_otp)
-        if verdict is None:
-            raise HTTPException(status_code=502, detail="Verification service unavailable")
-        if not verdict:
+        if not otp_service.verify(self.db, data.email, "signup", data.verify_otp):
             raise HTTPException(status_code=400, detail=BAD_OTP)
 
         user.is_verified = True
@@ -232,7 +188,7 @@ class AuthService:
     def forgot_password(self, email: str) -> dict:
         user = self.user_repo.get_by_email(email)
         if user:
-            self._send_otp_webhook(email)  # failure logged; response stays uniform
+            self._send_otp(email, "reset")  # failure logged; response stays uniform
         return {"message": FORGOT_MSG}
 
     def reset_password(self, data: ResetPasswordRequest) -> dict:
@@ -240,7 +196,7 @@ class AuthService:
         if not user:
             raise HTTPException(status_code=400, detail=BAD_OTP)
 
-        if not self._verify_otp_webhook(data.email, data.verify_otp):
+        if not otp_service.verify(self.db, data.email, "reset", data.verify_otp):
             raise HTTPException(status_code=400, detail=BAD_OTP)
 
         user.password = hash_password(data.new_password)

@@ -9,6 +9,7 @@ import sys
 import time
 
 from DataBase.core import get_psycopg2_connection, init_db
+from tables import otp_codes  # noqa: F401  registers otp_codes with Base so init_db creates it
 
 logger = logging.getLogger("migrate")
 

@@ -10,21 +10,18 @@ os.environ.update(
     JWT_SECRET_KEY="test-secret-key-not-for-production-0123456789",
     DEPLOYMENT="false",
     UPLOAD_DIR=tempfile.mkdtemp(prefix="t2p-uploads-"),
-    SEND_OTP_WEBHOOK_URL="http://n8n.test/send-mail",
-    VERIFY_OTP_WEBHOOK_URL="http://n8n.test/verify-otp",
-    LEAD_CAPTURE_WEBHOOK_URL="http://n8n.test/lead-capture",
+    MAIL_BACKEND="console",
 )
 
 import itertools
 
 import pytest
-import responses
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from DataBase.core import Base, SessionLocal, engine, get_db
 from main import app
-from tables import bikes, refresh_tokens, sell_bikes, sell_listings, spare_parts, users  # noqa: F401
+from tables import bikes, otp_codes, refresh_tokens, sell_bikes, sell_listings, spare_parts, users  # noqa: F401
 from tables.users import User
 from utils.rate_limit import limiter
 from utils.security import create_access_token, hash_password
@@ -72,41 +69,37 @@ def client(db):
     app.dependency_overrides.clear()
 
 
-class N8nMock:
-    """Wraps `responses`. `.calls` = recorded requests; replace defaults with `.set(...)`."""
+class Outbox:
+    """Captures every mail that reaches the delivery layer. Set `.fail = True` to simulate an outage."""
 
-    URLS = {
-        "send": "http://n8n.test/send-mail",
-        "verify": "http://n8n.test/verify-otp",
-        "lead": "http://n8n.test/lead-capture",
-    }
+    def __init__(self):
+        self.messages = []
+        self.fail = False
 
-    def __init__(self, rsps: responses.RequestsMock):
-        self.rsps = rsps
-        for key in self.URLS:
-            self.set(key)
+    def to(self, addr):
+        return [m for m in self.messages if m["To"] == addr]
 
-    def set(self, key, status=200, json=None, **kw):
-        """Replace the response for 'send' | 'verify' | 'lead'."""
-        url = self.URLS[key]
-        self.rsps.remove(responses.POST, url)
-        if json is None:
-            json = {"verified": True} if key == "verify" else {"success": True}
-        self.rsps.add(responses.POST, url, status=status, json=json, **kw)
+    def last_code(self, addr):
+        """6-digit code from the newest plain-text mail to addr."""
+        import re
 
-    @property
-    def calls(self):
-        return list(self.rsps.calls)
-
-    def calls_to(self, key):
-        return [c for c in self.rsps.calls if c.request.url == self.URLS[key]]
+        body = self.to(addr)[-1].get_body(("plain",)).get_content()
+        return re.search(r"code is: (\d{6})", body).group(1)
 
 
 @pytest.fixture
-def n8n():
-    # TestClient uses httpx, so `responses` (requests-only) never intercepts app HTTP calls
-    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
-        yield N8nMock(rsps)
+def outbox(monkeypatch):
+    from services import mail_service
+
+    box = Outbox()
+
+    def _deliver(msg):
+        if box.fail:
+            raise mail_service.MailError("simulated outage")
+        box.messages.append(msg)
+
+    monkeypatch.setattr(mail_service, "_deliver", _deliver)
+    return box
 
 
 _seq = itertools.count(1)

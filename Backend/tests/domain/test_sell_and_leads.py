@@ -70,43 +70,44 @@ def test_admin_lists_paginated_with_total(client, make_user, admin_user, auth_he
 LEAD = {"bike_id": 1, "name": "Ann <b>", "phone": "9999999999", "message": "<script>x</script>"}
 
 
-def test_lead_renders_server_side_and_escapes(client, make_bike, make_user, auth_headers, n8n, monkeypatch):
+def _html(msg):
+    return msg.get_body(("html",)).get_content()
+
+
+def test_lead_renders_server_side_and_escapes(client, make_bike, make_user, auth_headers, outbox, monkeypatch):
     from config import settings
 
     monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
-    monkeypatch.setattr(settings, "N8N_WEBHOOK_SECRET", "s3cret")
     make_bike(make="<i>Honda</i>")
     user = make_user()
     r = client.post("/leads/capture", headers=auth_headers(user), json=LEAD)
     assert r.status_code == 202, r.text
-    (call,) = n8n.calls_to("lead")
-    import json
-
-    payload = json.loads(call.request.body)
-    assert payload["to"] == "leads@example.com"
-    assert "<script>" not in payload["html"] and "&lt;script&gt;" in payload["html"]
-    assert "&lt;b&gt;" in payload["html"] and "<i>Honda" not in payload["html"]
-    assert user.email in payload["html"]
-    assert call.request.headers["X-Webhook-Secret"] == "s3cret"
+    (msg,) = outbox.to("leads@example.com")
+    html = _html(msg)
+    assert "<script>" not in html and "&lt;script&gt;" in html
+    assert "&lt;b&gt;" in html and "<i>Honda" not in html
+    assert user.email in html
+    assert msg["Reply-To"] == user.email
 
 
-def test_lead_no_secret_header_when_empty(client, make_bike, make_user, auth_headers, n8n, monkeypatch):
+def test_lead_recipients_company_and_confirmation_only(client, make_bike, make_user, auth_headers, outbox, monkeypatch):
     from config import settings
 
     monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
-    monkeypatch.setattr(settings, "N8N_WEBHOOK_SECRET", "")
     make_bike()
-    assert client.post("/leads/capture", headers=auth_headers(make_user()), json=LEAD).status_code == 202
-    assert "X-Webhook-Secret" not in n8n.calls_to("lead")[0].request.headers
+    user = make_user()
+    assert client.post("/leads/capture", headers=auth_headers(user), json=LEAD).status_code == 202
+    assert sorted(m["To"] for m in outbox.messages) == sorted(["leads@example.com", user.email])
+    assert "<script>" not in _html(outbox.to(user.email)[0])
 
 
-def test_lead_rejects_extra_fields_and_unknown_bike(client, make_bike, make_user, auth_headers, n8n):
+def test_lead_rejects_extra_fields_and_unknown_bike(client, make_bike, make_user, auth_headers, outbox):
     make_bike()
     h = auth_headers(make_user())
     for extra in ({"html": "<x>"}, {"subject": "s"}, {"recipient": "evil@x.com"}, {"to": "e@x.com"}):
         assert client.post("/leads/capture", headers=h, json={**LEAD, **extra}).status_code == 422
     assert client.post("/leads/capture", headers=h, json={**LEAD, "bike_id": 99}).status_code == 404
-    assert n8n.calls_to("lead") == []
+    assert outbox.messages == []
 
 
 def test_lead_requires_auth_and_config(client, make_bike, make_user, auth_headers, monkeypatch):
@@ -115,21 +116,20 @@ def test_lead_requires_auth_and_config(client, make_bike, make_user, auth_header
     make_bike()
     assert client.post("/leads/capture", json=LEAD).status_code == 401
     monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "")
-    assert client.post("/leads/capture", headers=auth_headers(make_user()), json=LEAD).status_code == 502
+    assert client.post("/leads/capture", headers=auth_headers(make_user()), json=LEAD).status_code == 503
 
 
-def test_lead_upstream_failure_502_and_no_pii_in_logs(
-    client, make_bike, make_user, auth_headers, n8n, monkeypatch, caplog
-):
+def test_lead_mail_failure_503_and_no_pii_in_logs(client, make_bike, make_user, auth_headers, outbox, monkeypatch, caplog):
     from config import settings
 
     monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
     make_bike()
     user = make_user()
     caplog.set_level(logging.DEBUG)
-    n8n.set("lead", status=500)
-    assert client.post("/leads/capture", headers=auth_headers(user), json=LEAD).status_code == 502
-    n8n.set("lead", status=200)
+    outbox.fail = True
+    r = client.post("/leads/capture", headers=auth_headers(user), json=LEAD)
+    assert r.status_code == 503 and "simulated" not in r.text
+    outbox.fail = False
     assert client.post("/leads/capture", headers=auth_headers(user), json=LEAD).status_code == 202
     text = caplog.text
     assert user.email not in text and "9999999999" not in text and "Ann" not in text
