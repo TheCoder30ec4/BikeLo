@@ -43,15 +43,14 @@ def test_swagger_token_rate_limited(client, make_user):
 
 
 # 2. client IP key -----------------------------------------------------------
-def test_rate_limit_buckets_per_cf_ip(client, n8n):
+def test_spoofed_cf_ip_does_not_split_bucket(client, n8n):
     def hit(ip):
         return client.post(
             "/auth/forgot-password", json={"email": "a@b.co"}, headers={"CF-Connecting-IP": ip}
         ).status_code
 
-    assert [hit("1.1.1.1") for _ in range(3)] == [200] * 3
-    assert hit("1.1.1.1") == 429
-    assert hit("2.2.2.2") == 200
+    assert [hit(f"1.1.1.{i}") for i in range(3)] == [200] * 3
+    assert hit("2.2.2.2") == 429
 
 
 def test_key_func_uses_client_host():
@@ -331,3 +330,12 @@ def test_logout_always_204(client, tok):
 def test_errors_use_string_detail(client):
     r = client.post("/auth/login", json={"email": "x@example.com", "password": "nope"})
     assert isinstance(r.json()["detail"], str)
+
+
+# wire name is the alias "verify-otp"; "verify_otp" also accepted (populate_by_name)
+@pytest.mark.parametrize("key", ["verify-otp", "verify_otp"])
+def test_otp_field_alias_both_endpoints(client, make_user, n8n, key):
+    u = make_user(verified=False)
+    assert client.post("/auth/verify-otp", json={"email": u.email, key: "123456"}).status_code == 200
+    r = client.post("/auth/reset-password", json={"email": u.email, key: "123456", "new_password": "Newpassw0rd!"})
+    assert r.status_code == 200

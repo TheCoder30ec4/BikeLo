@@ -3,18 +3,14 @@ from slowapi import Limiter
 
 
 def client_ip_key(request: Request) -> str:
-    """Rate-limit bucket key = real client IP.
+    """Rate-limit bucket key = `request.client.host` only.
 
-    `request.client.host` is already the real client IP when uvicorn runs with
-    `--proxy-headers` and FORWARDED_ALLOW_IPS trusts the proxy (it rewrites the
-    peer from X-Forwarded-For). `CF-Connecting-IP` is preferred only when present
-    (Cloudflare in front); it is only safe if the origin is reachable solely via
-    the proxy/Cloudflare. A missing client (not seen under uvicorn/TestClient)
-    falls back to "unknown".
+    Under `uvicorn --proxy-headers` with FORWARDED_ALLOW_IPS trusting the proxy
+    (Coolify), uvicorn already rewrites the peer to the real client IP from
+    X-Forwarded-For. Client-supplied headers such as CF-Connecting-IP are NOT
+    trusted (we are not behind Cloudflare; any client could spoof them to dodge
+    limits). A missing client falls back to "unknown".
     """
-    cf = request.headers.get("cf-connecting-ip", "").strip()
-    if cf:
-        return cf
     return request.client.host if request.client else "unknown"
 
 
