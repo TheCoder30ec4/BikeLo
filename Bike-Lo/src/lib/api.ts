@@ -10,9 +10,9 @@ export function resolveApiBase(env: { VITE_API_URL?: string; DEV?: boolean }): s
 
 export const API_BASE = resolveApiBase(import.meta.env);
 
-const ACCESS_TOKEN_KEY = "bikelo_access_token";
-const REFRESH_TOKEN_KEY = "bikelo_refresh_token";
-const USER_STORAGE_KEY = "bikelo_user";
+const ACCESS_TOKEN_KEY = "2trueprice_access_token";
+const REFRESH_TOKEN_KEY = "2trueprice_refresh_token";
+const USER_STORAGE_KEY = "2trueprice_user";
 
 export function getAccessToken(): string | null {
   return localStorage.getItem(ACCESS_TOKEN_KEY);
