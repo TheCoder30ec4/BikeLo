@@ -20,3 +20,7 @@ class SellListingService:
             "original_rc_available": data.original_rc_available,
         })
         return SellListingResponse.model_validate(row)
+
+    def list_page(self, limit: int, offset: int) -> tuple[list[SellListingResponse], int]:
+        rows, total = self.repo.list_page(limit, offset)
+        return [SellListingResponse.model_validate(r) for r in rows], total

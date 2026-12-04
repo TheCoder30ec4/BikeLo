@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from tables.sell_bikes import SellBike
@@ -38,3 +39,17 @@ class SellBikeRepository:
             self.db.commit()
             self.db.refresh(row)
         return row
+
+    def list_page(self, limit: int, offset: int) -> tuple[list[SellBike], int]:
+        total = self.db.query(func.count(SellBike.id)).scalar() or 0
+        rows = (
+            self.db.query(SellBike)
+            .order_by(SellBike.created_at.desc(), SellBike.id.desc())
+            .limit(limit)
+            .offset(offset)
+            .all()
+        )
+        return rows, total
+
+    def ids_for_user(self, user_id: int) -> list[int]:
+        return [r[0] for r in self.db.query(SellBike.id).filter(SellBike.user_id == user_id).all()]

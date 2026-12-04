@@ -13,9 +13,11 @@ class UserRepository:
         return self.db.query(User).filter(User.id == user_id).first()
 
     def get_by_email(self, email: str) -> User | None:
-        return self.db.query(User).filter(User.email == email).first()
+        return self.db.query(User).filter(User.email == email.strip().lower()).first()
 
     def create_user(self, user_data: dict, *, commit: bool = True) -> User:
+        if "email" in user_data:
+            user_data = {**user_data, "email": user_data["email"].strip().lower()}
         user = User(**user_data)
         self.db.add(user)
         self.db.flush()
@@ -23,6 +25,16 @@ class UserRepository:
             self.db.commit()
             self.db.refresh(user)
         return user
+
+    def active_admin_ids_locked(self) -> list[int]:
+        """Row-lock all active admins so concurrent last-admin checks serialize."""
+        rows = (
+            self.db.query(User.id)
+            .filter(User.role == "admin", User.status == "active")
+            .with_for_update()
+            .all()
+        )
+        return [r[0] for r in rows]
 
     def get_all(self) -> list[User]:
         return self.db.query(User).order_by(User.id).all()

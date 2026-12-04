@@ -15,16 +15,16 @@ class SparePartService:
         self.db = db
         self.repo = SparePartRepository(db)
 
-    async def create_with_uploads(
+    def create_with_uploads(
         self,
         part_data: dict,
         files: list[UploadFile],
     ) -> SparePartResponse:
-        validated_files = await validate_image_uploads(files, max_files=5)
+        validated_files = validate_image_uploads(files, max_files=5)
         part = None
         try:
             part = self.repo.create(part_data, [], commit=False)
-            urls = await save_spare_part_images(validated_files, part.id)
+            urls = save_spare_part_images(validated_files, part.id)
             if urls:
                 part = self.repo.add_images(part.id, urls, commit=False)
             self.db.commit()
@@ -41,7 +41,7 @@ class SparePartService:
                 delete_spare_part_upload_folder(part.id)
             raise
 
-    async def update_part(
+    def update_part(
         self,
         part_id: int,
         data: dict,
@@ -52,23 +52,22 @@ class SparePartService:
             raise HTTPException(status_code=404, detail="Spare part not found")
 
         if files:
-            validated_files = await validate_image_uploads(files, max_files=5)
+            validated_files = validate_image_uploads(files, max_files=5)
+            urls: list[str] = []
             try:
                 if data:
                     part = self.repo.update(part_id, data, commit=False)
                 old_urls = [image.url for image in part.images]
-                urls = await save_spare_part_images(validated_files, part_id)
+                urls = save_spare_part_images(validated_files, part_id)
                 self.repo.clear_images(part_id, commit=False)
                 if urls:
                     part = self.repo.add_images(part_id, urls, commit=False)
                 self.db.commit()
                 self.db.refresh(part)
                 delete_files_for_urls(old_urls)
-            except HTTPException:
-                self.db.rollback()
-                raise
             except Exception:
                 self.db.rollback()
+                delete_files_for_urls(urls)  # drop files saved for this failed update
                 raise
         elif data:
             part = self.repo.update(part_id, data)
@@ -79,8 +78,8 @@ class SparePartService:
         part = self.repo.get_by_id(part_id)
         if not part:
             raise HTTPException(status_code=404, detail="Spare part not found")
+        self.repo.delete(part_id)  # commits; files go only after the row is gone
         delete_spare_part_upload_folder(part_id)
-        self.repo.delete(part_id)
 
     def list_parts(self) -> list[SparePartResponse]:
         parts = self.repo.list_all()

@@ -1,10 +1,14 @@
+from pathlib import Path
+
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from DTOs.sell_bike_DTO import SellBikeResponse
 from repositories.sell_bike_repository import SellBikeRepository
+from tables.users import User
 from utils.upload import (
     delete_sell_bike_upload_folder,
+    find_sell_bike_document,
     save_sell_bike_document,
     validate_document_upload,
 )
@@ -15,7 +19,7 @@ class SellBikeService:
         self.db = db
         self.repo = SellBikeRepository(db)
 
-    async def submit_sell_bike(
+    def submit_sell_bike(
         self,
         user_id: int,
         vehicle_type: str,
@@ -45,9 +49,9 @@ class SellBikeService:
                 raise HTTPException(422, detail="Invoice upload is required for new vehicles")
 
         if invoice and invoice.filename:
-            await validate_document_upload(invoice, label="invoice")
+            validate_document_upload(invoice, label="invoice")
         if rc_card and rc_card.filename:
-            await validate_document_upload(rc_card, label="rc_card")
+            validate_document_upload(rc_card, label="rc_card")
 
         data = {
             "user_id": user_id,
@@ -64,8 +68,8 @@ class SellBikeService:
         try:
             row = self.repo.create(data, commit=False)
 
-            invoice_url = await save_sell_bike_document(invoice, row.id, "invoice_")
-            rc_card_url = await save_sell_bike_document(rc_card, row.id, "rc_")
+            invoice_url = save_sell_bike_document(invoice, row.id, "invoice")
+            rc_card_url = save_sell_bike_document(rc_card, row.id, "rc_card")
             self.repo.update_document_urls(
                 row.id,
                 invoice_url=invoice_url,
@@ -85,3 +89,19 @@ class SellBikeService:
             if row is not None:
                 delete_sell_bike_upload_folder(row.id)
             raise
+
+    def list_page(self, limit: int, offset: int) -> tuple[list[SellBikeResponse], int]:
+        rows, total = self.repo.list_page(limit, offset)
+        return [SellBikeResponse.model_validate(r) for r in rows], total
+
+    def get_document_path(self, sell_bike_id: int, kind: str, user: User) -> Path:
+        row = self.repo.get_by_id(sell_bike_id)
+        if not row:
+            raise HTTPException(status_code=404, detail="Sell-bike submission not found")
+        if row.user_id != user.id and user.role != "admin":
+            raise HTTPException(status_code=403, detail="Insufficient permissions")
+        has_doc = row.invoice_url if kind == "invoice" else row.rc_card_url
+        path = find_sell_bike_document(sell_bike_id, kind) if has_doc else None
+        if path is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        return path

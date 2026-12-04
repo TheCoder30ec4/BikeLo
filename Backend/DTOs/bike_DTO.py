@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class BikeBase(BaseModel):
@@ -16,7 +16,9 @@ class BikeBase(BaseModel):
     is_ad: bool = False
 
 class UpdateBikeRequest(BaseModel):
-    """Partial update; only provided fields are updated."""
+    """Partial update; only provided fields are updated. Explicit null rejected except for description."""
+    model_config = ConfigDict(extra="forbid")
+
     make: str | None = None
     model_name: str | None = None
     year: int | None = Field(None, ge=1900, le=2100)
@@ -27,6 +29,16 @@ class UpdateBikeRequest(BaseModel):
     is_new: bool | None = None
     description: str | None = None
     is_ad: bool | None = None
+
+    @field_validator(
+        "make", "model_name", "year", "km_driven", "ownership", "price", "insurance", "is_new", "is_ad",
+        mode="before",
+    )
+    @classmethod
+    def _no_null(cls, v):
+        if v is None:
+            raise ValueError("null is not allowed")
+        return v
 
 
 class BikeImageResponse(BaseModel):
