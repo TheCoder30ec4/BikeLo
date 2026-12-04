@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 
 from DataBase.core import Base
@@ -18,7 +18,7 @@ class Bike(Base):
     price = Column(Numeric(12, 2), nullable=False)
     insurance = Column(Boolean, nullable=False, default=False)
     is_new = Column(Boolean, nullable=False, default=False)
-    description = Column(String, nullable=True)
+    description = Column(Text, nullable=True)
     is_ad = Column(Boolean, nullable=False, default=False)
     image_count = Column(Integer, nullable=False, default=0)
 

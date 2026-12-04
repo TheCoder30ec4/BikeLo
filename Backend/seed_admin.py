@@ -1,7 +1,8 @@
 import logging
 
 from config import settings
-from DataBase.core import SessionLocal, init_db
+from DataBase.core import SessionLocal
+from migrate import run_migrations
 from tables.users import User
 from utils.security import hash_password
 
@@ -9,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def seed_admin():
-    init_db()
+    run_migrations()
 
     if not settings.ADMIN_EMAIL or not settings.ADMIN_PASSWORD:
         logger.info("Skipping admin seed because ADMIN_EMAIL or ADMIN_PASSWORD is not set")
