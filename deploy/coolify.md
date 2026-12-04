@@ -3,21 +3,53 @@
 No secrets in this file. Secret values live only in Coolify env vars.
 
 - Coolify: http://localhost:8000 (v4.7.10, LAN host 192.168.31.141), server `localhost`
+- Tailscale host: 100.64.188.35 (same Coolify instance, reached over Tailscale)
 - Project `2trueprice` (`81t2vrvtjqg4skhbt4h66h1n`)
   - Environment `production`: EMPTY (provisioned in M3)
   - Environment `staging` (`ldgmyiobiosqwbvx1pq1bqaf`)
 
-| Resource | Name | UUID | URL |
+| Resource | Name | UUID | URLs |
 |---|---|---|---|
-| api | `staging-api` (public git, `develop`, dockerfile, base `/Backend`, port 8000) | `qz5ym2xfl2tlwu5xfqdwgemq` | http://api-staging.192.168.31.141.sslip.io |
-| web | `staging-web` (public git, `develop`, dockerfile, base `/Bike-Lo`, port 80) | `bgt1nledqbxhmzjcpxzwu05m` | http://staging.192.168.31.141.sslip.io |
+| api | `staging-api` (public git, `develop`, dockerfile, base `/Backend`, port 8000) | `qz5ym2xfl2tlwu5xfqdwgemq` | LAN: http://api-staging.192.168.31.141.sslip.io · Tailscale: http://api-staging.100.64.188.35.sslip.io |
+| web | `staging-web` (public git, `develop`, dockerfile, base `/Bike-Lo`, port 80) | `bgt1nledqbxhmzjcpxzwu05m` | LAN: http://staging.192.168.31.141.sslip.io · Tailscale: http://staging.100.64.188.35.sslip.io |
 | db | `staging-db` (PostgreSQL 16, no public port, db `bikelo`, user `app`) | `kcuiypkc35gdeh1eqgclkso6` | internal only |
 
-- api storage: persistent volume `2trueprice-staging-uploads` at `/app/uploads`.
-- api env: see `docs/contracts/env.md`. Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `ADMIN_PASSWORD`) are runtime-only.
-- web build arg: `VITE_API_URL` (build-time only).
-- Coolify's own health check is DISABLED on the api: it uses curl, which the python-slim image lacks. The Dockerfile `HEALTHCHECK` is used instead.
-- Daily DB backup: schedule `0 3 * * *`, 7 days local retention, backup config `f9teuz1x0fducsafgycctzpn` (on the live db).
+`deploy/coolify.env` holds both sets of URLs (`STAGING_*` for LAN, `TAILSCALE_STAGING_*` for Tailscale).
+
+## API env (staging-api)
+
+Variable list with placeholders: `Backend/.env.example`. Set real values in Coolify, not in git.
+
+- `API_BASE_URL`: the Tailscale API, `http://api-staging.100.64.188.35.sslip.io`.
+- `CORS_ORIGINS`: both web origins, `http://staging.192.168.31.141.sslip.io,http://staging.100.64.188.35.sslip.io` (exact origins, no trailing slash).
+- `DEPLOYMENT=true`, `COMPANY_LEAD_INBOX` set to the team test inbox.
+- Secrets (`DATABASE_URL`, `JWT_SECRET_KEY`, `ADMIN_PASSWORD`) are runtime-only.
+- Storage: persistent volume `2trueprice-staging-uploads` at `/app/uploads`.
+
+### Mailer (staging)
+
+Staging sends OTP codes to the API log instead of real mail:
+
+- `MAIL_BACKEND=console`
+- `MAIL_ALLOW_CONSOLE=true` (required, otherwise startup fails when `DEPLOYMENT=true`)
+
+OTP codes appear in the Coolify API logs (`coolify app logs`). Nothing else is needed for staging mail.
+
+### Mailer (production)
+
+Production must not use console mail. Set these as Coolify secrets, never in git:
+
+- `MAIL_BACKEND=smtp`
+- `MAIL_FROM`, `MAIL_FROM_NAME`
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`
+- `SMTP_USE_SSL` or `SMTP_STARTTLS`, and `SMTP_TIMEOUT` if the defaults do not fit
+
+`MAIL_BACKEND=smtp` requires `SMTP_HOST` and `MAIL_FROM` (or `SMTP_USERNAME`), otherwise startup fails.
+
+## Web build
+
+- web build arg: `VITE_API_URL` (build-time only). Set it to the Tailscale API, `http://api-staging.100.64.188.35.sslip.io`.
+- Changing `VITE_API_URL` requires a rebuild and redeploy, not just a restart.
 
 ## Redeploy
 
@@ -27,11 +59,16 @@ No secrets in this file. Secret values live only in Coolify env vars.
 
 CI deploys through `deploy-staging.yml` (GH vars `COOLIFY_URL`, `COOLIFY_STAGING_*_UUID`, `STAGING_*_URL`; secret `COOLIFY_TOKEN` is NOT set yet).
 
+Coolify's own health check is DISABLED on the api: it uses curl, which the python-slim image lacks. The Dockerfile `HEALTHCHECK` is used instead.
+
+Daily DB backup: schedule `0 3 * * *`, 7 days local retention, backup config `f9teuz1x0fducsafgycctzpn` (on the live db).
+
 ## Not done yet
 
 - `COOLIFY_TOKEN` GH secret (needs a deploy-scoped token, set by the owner).
 - TLS and custom domains: M3 (HTTP sslip.io only).
-- Mailer: M2. `COMPANY_LEAD_INBOX` is the placeholder `leads@2trueprice.invalid`; OTP/lead webhook URLs and `N8N_WEBHOOK_SECRET` unset (n8n dropped).
+- Production mailer: set the SMTP secrets above (M3).
+- `COMPANY_LEAD_INBOX` is the placeholder `leads@2trueprice.invalid` until a real inbox is set.
 - Production environment resources: M3.
 - Orphan DB `nkll2akjdaznxt5hvtcqdxeb` (stopped duplicate `staging-db`): the API token lacks delete permission, delete it in the UI.
 - Remote log reads (`coolify app logs`, deployment logs) need a token with `read:sensitive`.
