@@ -184,7 +184,7 @@ export default function Hero() {
           >
             <div className="relative w-full">
               <div className="relative flex items-center justify-center py-4 lg:py-0">
-                <BikeAssembly className="w-full h-auto scale-110 sm:scale-115 lg:scale-125 xl:scale-[1.3] origin-center lg:origin-left" />
+                <BikeAssembly className="w-full h-auto scale-110 sm:scale-115 lg:scale-[1.08] xl:scale-110 2xl:scale-125 origin-center lg:origin-left" />
               </div>
             </div>
           </motion.div>
