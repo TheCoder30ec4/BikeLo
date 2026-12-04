@@ -21,5 +21,31 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
+    "httpx>=0.29.0",
     "pip-audit>=2.10.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "responses>=0.26.3",
+    "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# ponycave: ignores cover EXISTING code; tighten after app cleanup
+ignore = ["B008", "B904", "UP007", "UP045", "UP035", "UP046", "UP017", "E501", "E701", "UP006"]
+
+[tool.ruff.lint.per-file-ignores]
+"main.py" = ["E402", "F841"]
+"migrate.py" = ["F401"]
+"!tests/**" = ["I001"]
+"tests/**" = ["E402"]
