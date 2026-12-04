@@ -1,16 +1,19 @@
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from DataBase.core import get_db
 from DTOs.sell_bike_DTO import SellBikeResponse
-from dependencies.auth import CurrentUser
+from dependencies.auth import CurrentUser, RequireAdmin
 from services.sell_bike_service import SellBikeService
 
 router = APIRouter(prefix="/sell-bikes", tags=["sell-bikes"])
 
 
 @router.post("/", response_model=SellBikeResponse)
-async def submit_sell_bike(
+def submit_sell_bike(
     current_user: CurrentUser,
     db: Session = Depends(get_db),
     vehicle_type: str = Form(..., description="'new' or 'existing'"),
@@ -31,7 +34,7 @@ async def submit_sell_bike(
     Note: Insurance companies' premium may vary due to provider internal policies.
     """
     service = SellBikeService(db)
-    return await service.submit_sell_bike(
+    return service.submit_sell_bike(
         user_id=current_user.id,
         vehicle_type=vehicle_type,
         registration_no=registration_no or None,
@@ -41,4 +44,35 @@ async def submit_sell_bike(
         ex_showroom=ex_showroom,
         invoice=invoice,
         rc_card=rc_card,
+    )
+
+
+@router.get("/", response_model=list[SellBikeResponse])
+def list_sell_bikes(
+    _: RequireAdmin,
+    response: Response,
+    db: Session = Depends(get_db),
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[SellBikeResponse]:
+    """Admin: list submissions, newest first. Total in X-Total-Count."""
+    rows, total = SellBikeService(db).list_page(limit, offset)
+    response.headers["X-Total-Count"] = str(total)
+    return rows
+
+
+@router.get("/{sell_bike_id}/documents/{kind}")
+def get_sell_bike_document(
+    sell_bike_id: int,
+    kind: Literal["invoice", "rc_card"],
+    current_user: CurrentUser,
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    """Owner or admin: stream the uploaded invoice / RC card."""
+    path = SellBikeService(db).get_document_path(sell_bike_id, kind, current_user)
+    return FileResponse(
+        path,
+        content_disposition_type="inline",
+        filename=path.name,
+        headers={"Cache-Control": "private, no-store"},
     )

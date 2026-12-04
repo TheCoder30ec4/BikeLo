@@ -1,10 +1,11 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class LeadCaptureRequest(BaseModel):
-    email: EmailStr
-    subject: str = Field(..., min_length=1, max_length=200)
-    user_html: str = Field(..., alias="UserHTML", max_length=50_000)
-    admin_html: str = Field(..., alias="AdminHTML", max_length=50_000)
+    """Structured lead. Extra fields (html, subject, recipient...) are rejected with 422."""
+    model_config = ConfigDict(extra="forbid")
 
-    class Config:
-        populate_by_name = True
+    bike_id: int = Field(..., ge=1)
+    name: str = Field(..., min_length=1, max_length=100)
+    phone: str = Field(..., min_length=7, max_length=20)
+    message: str | None = Field(None, max_length=1000)
