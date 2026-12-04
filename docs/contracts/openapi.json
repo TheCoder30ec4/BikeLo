@@ -164,7 +164,7 @@
             }
           }
         },
-        "description": "Creates user with is_verified=false, sends OTP via SEND_OTP_WEBHOOK_URL BEFORE commit (if OTP send fails -> 502 and no user row persists). Duplicate email -> 400 'User already exists with this email'. Client then navigates to /verify-otp?email=...",
+        "description": "Creates user with is_verified=false, sends OTP via the configured mailer BEFORE commit (if OTP send fails -> 502 and no user row persists). Duplicate email -> 400 'User already exists with this email'. Client then navigates to /verify-otp?email=...",
         "requestBody": {
           "required": true,
           "content": {
@@ -468,7 +468,7 @@
             }
           }
         },
-        "description": "THE only verification path for the browser (frontend must never call n8n directly). Backend calls VERIFY_OTP_WEBHOOK_URL with X-Webhook-Secret and requires a strict success response. 400 'Invalid or expired OTP' (also for unknown email: no enumeration). After success the client logs in via /auth/login.",
+        "description": "The only OTP verification path for the browser. The backend verifies the code itself. 400 'Invalid or expired OTP' (also for unknown email: no enumeration). After success the client logs in via /auth/login.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3852,7 +3852,7 @@
           "phone"
         ],
         "additionalProperties": false,
-        "description": "Structured lead. Server renders the email from a fixed server-side template (all values HTML-escaped) and sends ONLY to COMPANY_LEAD_INBOX via LEAD_CAPTURE_WEBHOOK_URL (header X-Webhook-Secret: N8N_WEBHOOK_SECRET). Client-supplied HTML, subject or recipient fields are rejected (422). Requester email is taken from the authenticated user.",
+        "description": "Structured lead. Server renders the email from a fixed server-side template (all values HTML-escaped) and sends ONLY to COMPANY_LEAD_INBOX via the configured mailer. Client-supplied HTML, subject or recipient fields are rejected (422). Requester email is taken from the authenticated user.",
         "properties": {
           "bike_id": {
             "type": "integer",
