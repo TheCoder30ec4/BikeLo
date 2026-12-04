@@ -1,7 +1,8 @@
-import TvsLogo from "@/assets/TvsLogo.webp";
-import HondaLogo from "@/assets/HondaLogo.webp";
-import SuzukiLogo from "@/assets/SuzukiLogo.webp";
-import YamahaLogo from "@/assets/YamahaLogo.webp";
+// Single-colour grey SVGs traced from the brands' logos.
+import TvsLogo from "@/assets/brands/tvs.svg";
+import HondaLogo from "@/assets/brands/honda.svg";
+import SuzukiLogo from "@/assets/brands/suzuki.svg";
+import YamahaLogo from "@/assets/brands/yamaha.svg";
 
 const partners = [
   { id: "tvs", src: TvsLogo, alt: "TVS" },
@@ -17,21 +18,21 @@ export default function BrandMarquee() {
         <h2 id="brands-title" className="mb-4 text-2xl text-brand-ink sm:text-3xl">
           Brands we deal in
         </h2>
-        <div className="overflow-hidden border-y border-line py-4">
+        <div className="overflow-hidden border-y border-line py-6">
           <ul className="brand-track flex w-fit">
             {[0, 1].map((copy) =>
               partners.map((p) => (
                 <li
                   key={`${copy}-${p.id}`}
-                  className="mx-2 flex h-16 w-40 shrink-0 items-center justify-center rounded-md border border-line bg-surface transition-colors hover:border-brand-red"
+                  className="mx-3 flex h-24 w-60 shrink-0 items-center justify-center rounded-lg border border-line bg-surface px-6 transition-colors hover:border-brand-red sm:h-28 sm:w-72"
                   aria-hidden={copy === 1 ? true : undefined}
                 >
                   <img
                     src={p.src}
                     alt={copy === 1 ? "" : p.alt}
-                    width={110}
-                    height={48}
-                    className="max-h-12 w-[110px] object-contain"
+                    width={200}
+                    height={64}
+                    className="h-12 w-full object-contain sm:h-14"
                   />
                 </li>
               )),
