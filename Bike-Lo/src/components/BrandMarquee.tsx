@@ -18,21 +18,21 @@ export default function BrandMarquee() {
         <h2 id="brands-title" className="mb-4 text-2xl text-brand-ink sm:text-3xl">
           Brands we deal in
         </h2>
-        <div className="overflow-hidden border-y border-line py-6">
+        <div className="overflow-hidden border-y border-line py-4">
           <ul className="brand-track flex w-fit">
             {[0, 1].map((copy) =>
               partners.map((p) => (
                 <li
                   key={`${copy}-${p.id}`}
-                  className="mx-3 flex h-24 w-60 shrink-0 items-center justify-center rounded-lg border border-line bg-surface px-6 transition-colors hover:border-brand-red sm:h-28 sm:w-72"
+                  className="mx-2 flex h-14 w-36 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-4 transition-colors hover:border-brand-red sm:h-16 sm:w-40"
                   aria-hidden={copy === 1 ? true : undefined}
                 >
                   <img
                     src={p.src}
                     alt={copy === 1 ? "" : p.alt}
-                    width={200}
-                    height={64}
-                    className="h-12 w-full object-contain sm:h-14"
+                    width={120}
+                    height={28}
+                    className="h-6 w-full object-contain sm:h-7"
                   />
                 </li>
               )),
