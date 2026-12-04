@@ -24,15 +24,15 @@ export default function BrandMarquee() {
               partners.map((p) => (
                 <li
                   key={`${copy}-${p.id}`}
-                  className="mx-2 flex h-14 w-36 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-4 transition-colors hover:border-brand-red sm:h-16 sm:w-40"
+                  className="mx-2 flex h-12 w-32 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-4 transition-colors hover:border-brand-red sm:h-14 sm:w-36"
                   aria-hidden={copy === 1 ? true : undefined}
                 >
                   <img
                     src={p.src}
                     alt={copy === 1 ? "" : p.alt}
-                    width={120}
-                    height={28}
-                    className="h-6 w-full object-contain sm:h-7"
+                    width={100}
+                    height={24}
+                    className="h-5 w-full object-contain sm:h-6"
                   />
                 </li>
               )),
