@@ -74,9 +74,9 @@ export default function VerifyOTP() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16">
       <motion.div className="w-full max-w-md" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="bg-card border border-border rounded-xl p-8 shadow-lg">
-          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-display)" }}>Verify OTP</h2>
-          <p className="text-sm text-muted-foreground mb-2">Enter the 6-digit code sent to {email}</p>
+        <div className="bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm">
+          <h1 className="text-4xl mb-2" style={{ fontFamily: "var(--font-display)" }}>Verify your email</h1>
+          <p className="text-sm text-ink-muted mb-2">Enter the 6-digit code sent to {email}</p>
           {error && <div role="alert" className="text-sm text-destructive mb-2">{error}</div>}
           <form onSubmit={handleVerify} className="space-y-4">
             <div className="flex gap-2 justify-center">
@@ -93,7 +93,7 @@ export default function VerifyOTP() {
                   inputMode="numeric"
                   pattern="[0-9]*"
                   maxLength={1}
-                  className="w-12 h-12 text-center rounded-md border border-input bg-background px-2 py-2 text-lg focus:outline-none"
+                  className="w-12 h-12 text-center rounded-md border border-input bg-background px-2 py-2 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                   value={d}
                   onChange={(e) => {
                     const v = e.target.value.replace(/\D/g, '').slice(0, 1);

@@ -7,9 +7,9 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        // Updated to match Bike-Lo theme: slightly larger padding, stronger shadow,
+        // 2TruePrice card: generous padding, one light shadow for elevation,
         // softer border, and consistent card background/foreground tokens.
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-border/50 p-6 md:p-8 shadow-2xl",
+        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-border/50 p-6 md:p-8 shadow-sm",
         className
       )}
       {...props}

@@ -31,7 +31,7 @@ describe("signup", () => {
     });
     fireEvent.change(document.getElementById("signup-password")!, { target: { value: "password123" } });
     fireEvent.change(document.getElementById("signup-confirm")!, { target: { value: "password123" } });
-    fireEvent.click(screen.getByRole("button", { name: "SIGN UP" }));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/verify-otp?email=rider%40example.com"));
     expect(signup).toHaveBeenCalledWith("Rider One", "rider@example.com", "password123", "");

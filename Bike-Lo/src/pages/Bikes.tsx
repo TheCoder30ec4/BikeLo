@@ -12,41 +12,31 @@ export default function Bikes() {
   );
 
   return (
-    <div className="min-h-screen bg-transparent">
-      {/* Header */}
-      <div className="bg-transparent border-b border-gray-200 py-6">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-black mb-2" style={{ fontFamily: "var(--font-display)" }}>
-            Browse Bikes
-          </h1>
-          <p className="text-gray-600">
+    <div className="min-h-screen pt-16">
+      <div className="border-b border-line bg-white/70 py-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h1 className="mb-2 text-5xl text-brand-ink sm:text-6xl">Browse bikes</h1>
+          <p className="text-ink-muted" aria-live="polite">
             {filteredBikes.length} {filteredBikes.length === 1 ? "bike" : "bikes"} available
           </p>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar */}
-          <div className="lg:w-80 flex-shrink-0">
-            <FilterSidebar {...filterProps} />
-          </div>
-
-          {/* Bike Grid */}
-          <div className="flex-1">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <FilterSidebar {...filterProps} />
+          <div className="min-w-0 flex-1">
             <BikeGrid
               bikes={filteredBikes}
               wishlistedBikes={wishlistedBikes}
               onWishlistToggle={handleWishlistToggle}
+              headingAs="h2"
             />
           </div>
         </div>
       </div>
 
-      {/* Benefits Section */}
       <BenefitsSection />
     </div>
   );
 }
-

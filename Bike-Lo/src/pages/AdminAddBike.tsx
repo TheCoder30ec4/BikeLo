@@ -117,9 +117,9 @@ export default function AdminAddBike() {
   return (
     <div className="min-h-screen px-4 py-12">
       <div className="container mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold mb-4">Add Bike</h1>
+        <h1 className="text-5xl text-brand-ink mb-4">Add bike</h1>
         <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg border border-border">
-          {error && <div role="alert" className="text-sm text-red-600">{error}</div>}
+          {error && <div role="alert" className="text-sm text-brand-red-deep">{error}</div>}
 
           <div>
             <Label htmlFor="make">Make</Label>
@@ -214,7 +214,7 @@ export default function AdminAddBike() {
                 }}
               />
               <div className="flex flex-col items-center gap-3">
-                <div className="text-muted-foreground text-sm">
+                <div className="text-ink-muted text-sm">
                   PNG or JPG, up to 5 MB each (max 6 files)
                 </div>
                 <div className="flex gap-2">
@@ -229,7 +229,7 @@ export default function AdminAddBike() {
                 <div className="mt-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <h4 className="text-sm font-medium">Gallery ({files.length}/{MAX_FILES})</h4>
-                    <div className="text-muted-foreground text-xs">
+                    <div className="text-ink-muted text-sm">
                       Total: {(files.reduce((acc, f) => acc + f.file.size, 0) / (1024 * 1024)).toFixed(1)} MB
                     </div>
                   </div>
@@ -238,7 +238,7 @@ export default function AdminAddBike() {
                 <div className="mt-3 grid grid-cols-3 gap-3">
                   {files.map((f) => (
                     <div key={f.id} className="relative group">
-                      <img src={f.preview || ''} alt={f.file.name} className="w-full h-40 object-cover rounded" />
+                      <img src={f.preview || ''} alt={f.file.name} width={320} height={160} loading="lazy" className="w-full h-40 object-cover rounded" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex items-center justify-center gap-2">
                         <Button type="button" size="sm" variant="secondary" onClick={() => setSelectedPreview(f.preview)}>View</Button>
                         <Button type="button" size="sm" variant="ghost" onClick={() => setFiles((prev) => prev.filter((p) => p.id !== f.id))}>Remove</Button>
@@ -261,13 +261,13 @@ export default function AdminAddBike() {
         
         {/* Upload Status */}
         {uploadComplete && (
-          <div className="mt-6 p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+          <div className="mt-6 p-4 rounded-lg bg-surface-2 border border-line">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="font-semibold text-green-800 dark:text-green-200">Upload completed</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Your bike and images were uploaded successfully.</p>
+                <h3 className="font-semibold text-brand-ink">Upload completed</h3>
+                <p className="text-sm text-ink-muted">Your bike and images were uploaded successfully.</p>
                 {uploadErrors.length > 0 && (
-                  <div className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  <div className="mt-2 text-sm text-brand-red-deep">
                     Some uploads failed:
                     <ul className="list-disc ml-5">
                       {uploadErrors.map((err, i) => (
@@ -290,7 +290,7 @@ export default function AdminAddBike() {
         )}
 
         <Dialog open={!!selectedPreview} onOpenChange={(o) => !o && setSelectedPreview(null)} label="Image preview" >
-          {selectedPreview && <img src={selectedPreview} alt="Selected bike, full size" className="w-full h-auto object-contain rounded" />}
+          {selectedPreview && <img src={selectedPreview} alt="Selected bike, full size" width={1200} height={900} className="w-full h-auto object-contain rounded" />}
         </Dialog>
       </div>
     </div>

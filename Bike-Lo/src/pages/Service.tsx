@@ -5,23 +5,20 @@ export default function Service() {
   return (
     <div className="pt-16 min-h-screen">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1
-          className="text-4xl font-bold mb-2 text-black dark:text-white"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          Bike Service
-        </h1>
-        <p className="text-muted-foreground mb-10">
-          Professional bike maintenance and repairs.
+        <h1 className="text-5xl sm:text-6xl text-brand-ink mb-2">Bike service</h1>
+        <p className="text-lg text-ink-muted mb-10">
+          Professional bike maintenance and repairs. Booking opens soon.
         </p>
 
         <div className="flex flex-col items-center justify-center max-w-md mx-auto">
           <iframe
             src={LOTTIE_EMBED_URL}
-            title="Bike Service animation"
+            title="Bike service animation"
+            width={448}
+            height={400}
+            loading="lazy"
             className="w-full border-0 rounded-lg"
             style={{ minHeight: 400 }}
-            allowFullScreen
           />
         </div>
       </div>

@@ -41,7 +41,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           step={step}
           value={localValue[0]}
           onChange={handleMinChange}
-          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#E10600]"
+          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-red"
           ref={ref}
           {...props}
         />
@@ -52,7 +52,7 @@ const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           step={step}
           value={localValue[1]}
           onChange={handleMaxChange}
-          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#E10600]"
+          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-brand-red"
         />
       </div>
     );

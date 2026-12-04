@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import ForgotPasswordDialog from '@/components/ForgotPasswordDialog';
-import logoLight from '@/assets/brand/logo-horizontal.svg';
+import Logo from '@/components/brand/Logo';
 
 export default function Auth() {
   const location = useLocation();
@@ -157,11 +157,11 @@ export default function Auth() {
         initial="hidden"
         animate="visible"
       >
-        <Card className="overflow-hidden border-border/50 shadow-2xl">
+        <Card className="overflow-hidden border-border/50 shadow-sm">
           <div className="grid md:grid-cols-2 min-h-[580px] relative">
             {/* ── Sliding Overlay Panel ── */}
             <motion.div
-              className="hidden md:flex absolute top-0 bottom-0 w-1/2 z-10 bg-[#E10600] flex-col items-center justify-center p-10 text-white"
+              className="hidden md:flex absolute top-0 bottom-0 w-1/2 z-10 bg-brand-red flex-col items-center justify-center p-10 text-white"
               animate={isSignUp ? 'signup' : 'signin'}
               variants={overlayVariants}
               transition={{
@@ -182,17 +182,15 @@ export default function Auth() {
                 >
                   <Link
                     to="/"
-                    className="inline-block mb-6"
+                    aria-label="2TruePrice home"
+                    className="inline-block mb-6 rounded-lg bg-white px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    <img
-                      src={logoLight}
-                      alt="2TruePrice"
-                      className="h-25 w-auto object-contain brightness-0 invert"
-                    />
+                    {/* White plate: brand rule for the logo on a coloured field. */}
+                    <Logo variant="horizontal" className="h-12 w-auto object-contain" />
                   </Link>
 
                   <h2
-                    className="text-3xl md:text-4xl font-bold mb-3 text-white"
+                    className="text-4xl md:text-5xl mb-3 text-white"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {isSignUp ? 'Welcome Back!' : 'Hello, Friend!'}
@@ -206,10 +204,10 @@ export default function Auth() {
                   <Button
                     onClick={switchMode}
                     variant="outline"
-                    className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-[var(--primary)] font-bold px-10 py-5 text-base rounded-full transition-all duration-300"
+                    className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-[var(--primary)] font-bold px-10 text-xl rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
-                    {isSignUp ? 'SIGN IN' : 'SIGN UP'}
+                    {isSignUp ? 'Sign in' : 'Sign up'}
                   </Button>
                 </motion.div>
               </AnimatePresence>
@@ -225,7 +223,7 @@ export default function Auth() {
                 exit="exit"
               >
                 <motion.h1
-                  className="text-3xl font-bold mb-1 text-black dark:text-white"
+                  className="text-4xl mb-1 text-brand-ink"
                   style={{ fontFamily: "var(--font-display)" }}
                   variants={itemVariants}
                 >
@@ -248,7 +246,7 @@ export default function Auth() {
                   </AnimatePresence>
 
                   <motion.div className="space-y-2" variants={itemVariants}>
-                    <Label htmlFor="login-email" className="text-black dark:text-white">Email</Label>
+                    <Label htmlFor="login-email" className="text-brand-ink">Email</Label>
                     <Input
                       id="login-email"
                       type="email"
@@ -265,7 +263,7 @@ export default function Auth() {
                   </motion.div>
 
                   <motion.div className="space-y-2" variants={itemVariants}>
-                    <Label htmlFor="login-password" className="text-black dark:text-white">Password</Label>
+                    <Label htmlFor="login-password" className="text-brand-ink">Password</Label>
                     <Input
                       id="login-password"
                       type="password"
@@ -285,7 +283,7 @@ export default function Auth() {
                     <button
                       type="button"
                       onClick={() => setForgotOpen(true)}
-                      className="text-sm text-muted-foreground hover:text-[#E10600] transition-colors"
+                      className="text-sm text-muted-foreground hover:text-brand-red transition-colors"
                     >
                       Forgot password?
                     </button>
@@ -298,20 +296,20 @@ export default function Auth() {
                       disabled={isLoading || isSubmitting}
                       style={{ fontFamily: "var(--font-display)" }}
                     >
-                      {isLoading ? 'Signing in...' : 'SIGN IN'}
+                      {isLoading ? 'Signing in...' : 'Sign in'}
                     </Button>
                   </motion.div>
                 </form>
 
                 {/* Mobile toggle */}
                 <motion.div className="mt-6 text-center md:hidden" variants={itemVariants}>
-                  <span className="text-sm text-black dark:text-white/70">
+                  <span className="text-sm text-brand-ink">
                     Don't have an account?{' '}
                   </span>
                   <button
                     type="button"
                     onClick={switchMode}
-                    className="text-sm font-bold text-[#E10600] hover:text-[#9E0000]"
+                    className="text-sm font-bold text-brand-red hover:text-brand-red-deep"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     Sign up
@@ -398,7 +396,7 @@ function SignUpForm({
   return (
     <>
       <motion.h1
-        className="text-3xl font-bold mb-1 text-black dark:text-white"
+        className="text-4xl mb-1 text-brand-ink"
         style={{ fontFamily: "var(--font-display)" }}
         variants={itemVariants}
       >
@@ -421,7 +419,7 @@ function SignUpForm({
         </AnimatePresence>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
-          <Label htmlFor="signup-name" className="text-black dark:text-white">Full Name</Label>
+          <Label htmlFor="signup-name" className="text-brand-ink">Full Name</Label>
           <Input
             id="signup-name"
             type="text"
@@ -438,7 +436,7 @@ function SignUpForm({
         </motion.div>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
-          <Label htmlFor="signup-email" className="text-black dark:text-white">Email</Label>
+          <Label htmlFor="signup-email" className="text-brand-ink">Email</Label>
           <Input
             id="signup-email"
             type="email"
@@ -455,7 +453,7 @@ function SignUpForm({
         </motion.div>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
-          <Label htmlFor="signup-phone" className="text-black dark:text-white">Phone Number</Label>
+          <Label htmlFor="signup-phone" className="text-brand-ink">Phone Number</Label>
           <Input
             id="signup-phone"
             type="tel"
@@ -472,7 +470,7 @@ function SignUpForm({
         </motion.div>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
-          <Label htmlFor="signup-password" className="text-black dark:text-white">Password</Label>
+          <Label htmlFor="signup-password" className="text-brand-ink">Password</Label>
           <Input
             id="signup-password"
             type="password"
@@ -486,7 +484,7 @@ function SignUpForm({
         </motion.div>
 
         <motion.div className="space-y-1.5" variants={itemVariants}>
-          <Label htmlFor="signup-confirm" className="text-black dark:text-white">Confirm Password</Label>
+          <Label htmlFor="signup-confirm" className="text-brand-ink">Confirm Password</Label>
           <Input
             id="signup-confirm"
             type="password"
@@ -513,7 +511,7 @@ function SignUpForm({
             disabled={isLoading}
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {isLoading ? 'Creating account...' : 'SIGN UP'}
+            {isLoading ? 'Creating account...' : 'Create account'}
           </Button>
         </motion.div>
       </form>
@@ -526,7 +524,7 @@ function SignUpForm({
           <button
             type="button"
             onClick={switchMode}
-            className="text-sm font-bold text-[#E10600] hover:text-[#9E0000]"
+            className="text-sm font-bold text-brand-red hover:text-brand-red-deep"
             style={{ fontFamily: "var(--font-display)" }}
           >
             Sign in
