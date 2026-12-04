@@ -1,4 +1,5 @@
 import logging
+import os
 import uuid
 from pathlib import Path
 
@@ -81,12 +82,26 @@ def validate_document_upload(file: UploadFile, *, label: str) -> UploadFile:
     return file
 
 
-def _save(file: UploadFile, dest_dir: Path, prefix: str, allowed: dict[str, str]) -> str:
+def _resolve(*parts: str) -> str | None:
+    """Resolve parts under UPLOAD_DIR; None if the result escapes it."""
+    root = os.path.realpath(settings.UPLOAD_DIR)
+    path = os.path.realpath(os.path.join(root, *parts))
+    if os.path.commonpath([root, path]) != root:
+        logger.warning("Rejected upload path outside UPLOAD_DIR: %r", parts)
+        return None
+    return path
+
+
+def _save(file: UploadFile, subdir: str, ident: int, prefix: str, allowed: dict[str, str]) -> str:
     """Write an upload in chunks; extension comes from magic bytes, not the client name."""
     ext = _check(file, allowed, file.filename or "file")
-    dest_dir.mkdir(parents=True, exist_ok=True)
     filename = f"{prefix}{uuid.uuid4().hex}{ext}"
-    with open(dest_dir / filename, "wb") as out:
+    folder = _resolve(subdir, str(int(ident)))
+    dest = _resolve(subdir, str(int(ident)), filename)
+    if folder is None or dest is None:
+        raise HTTPException(status_code=400, detail="Invalid upload path")
+    os.makedirs(folder, exist_ok=True)
+    with open(dest, "wb") as out:
         while chunk := file.file.read(CHUNK):
             out.write(chunk)
     file.file.seek(0)
@@ -94,13 +109,15 @@ def _save(file: UploadFile, dest_dir: Path, prefix: str, allowed: dict[str, str]
 
 
 def save_bike_images(files: list[UploadFile], bike_id: int) -> list[str]:
-    base = Path(settings.UPLOAD_DIR) / "bikes" / str(bike_id)
-    return [f"/static/bikes/{bike_id}/{_save(f, base, '', IMAGE_TYPES)}" for f in files if f.filename]
+    return [f"/static/bikes/{bike_id}/{_save(f, 'bikes', bike_id, '', IMAGE_TYPES)}" for f in files if f.filename]
 
 
 def save_spare_part_images(files: list[UploadFile], part_id: int) -> list[str]:
-    base = Path(settings.UPLOAD_DIR) / "spare_parts" / str(part_id)
-    return [f"/static/spare_parts/{part_id}/{_save(f, base, '', IMAGE_TYPES)}" for f in files if f.filename]
+    return [
+        f"/static/spare_parts/{part_id}/{_save(f, 'spare_parts', part_id, '', IMAGE_TYPES)}"
+        for f in files
+        if f.filename
+    ]
 
 
 # kind -> on-disk filename prefix
@@ -111,49 +128,58 @@ def save_sell_bike_document(file: UploadFile | None, sell_bike_id: int, kind: st
     """Store under UPLOAD_DIR/sell_bikes (never mounted). Returns the protected API path."""
     if not file or not file.filename:
         return None
-    base = Path(settings.UPLOAD_DIR) / "sell_bikes" / str(sell_bike_id)
-    _save(file, base, SELL_BIKE_DOC_PREFIX[kind], DOC_TYPES)
+    _save(file, "sell_bikes", sell_bike_id, SELL_BIKE_DOC_PREFIX[kind], DOC_TYPES)
     return f"/sell-bikes/{sell_bike_id}/documents/{kind}"
 
 
 def find_sell_bike_document(sell_bike_id: int, kind: str) -> Path | None:
-    folder = Path(settings.UPLOAD_DIR) / "sell_bikes" / str(int(sell_bike_id))
-    if not folder.is_dir():
+    folder = _resolve("sell_bikes", str(int(sell_bike_id)))
+    if folder is None or not os.path.isdir(folder):
         return None
-    return next(iter(sorted(folder.glob(f"{SELL_BIKE_DOC_PREFIX[kind]}*"))), None)
+    prefix = SELL_BIKE_DOC_PREFIX[kind]
+    for name in sorted(os.listdir(folder)):
+        if name.startswith(prefix) and (path := _resolve("sell_bikes", str(int(sell_bike_id)), name)):
+            return Path(path)
+    return None
 
 
-def _rm_folder(folder: Path) -> None:
+def _rm_folder(subdir: str, ident: int) -> None:
+    folder = _resolve(subdir, str(int(ident)))
+    if folder is None:
+        return
     try:
-        if folder.exists():
-            for p in folder.iterdir():
-                p.unlink(missing_ok=True)
-            folder.rmdir()
+        if os.path.isdir(folder):
+            for name in os.listdir(folder):
+                path = _resolve(subdir, str(int(ident)), name)
+                if path is not None:
+                    os.remove(path)
+            os.rmdir(folder)
     except OSError:
         logger.exception("Failed to remove upload folder %s", folder)
 
 
 def delete_bike_upload_folder(bike_id: int) -> None:
-    _rm_folder(Path(settings.UPLOAD_DIR) / "bikes" / str(bike_id))
+    _rm_folder("bikes", bike_id)
 
 
 def delete_spare_part_upload_folder(part_id: int) -> None:
-    _rm_folder(Path(settings.UPLOAD_DIR) / "spare_parts" / str(part_id))
+    _rm_folder("spare_parts", part_id)
 
 
 def delete_sell_bike_upload_folder(sell_bike_id: int) -> None:
-    _rm_folder(Path(settings.UPLOAD_DIR) / "sell_bikes" / str(sell_bike_id))
+    _rm_folder("sell_bikes", sell_bike_id)
 
 
 def delete_files_for_urls(urls: list[str]) -> None:
-    root = Path(settings.UPLOAD_DIR).resolve()
     for url in urls:
         if not url.startswith("/static/"):
             continue
-        path = (Path(settings.UPLOAD_DIR) / url.removeprefix("/static/")).resolve()
-        if root not in path.parents:
+        path = _resolve(url.removeprefix("/static/"))
+        if path is None:
             continue
         try:
-            path.unlink(missing_ok=True)
+            os.remove(path)
+        except FileNotFoundError:
+            pass
         except OSError:
             logger.exception("Failed to delete %s", path)
