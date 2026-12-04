@@ -12,7 +12,7 @@ import migrate
 from alembic import command
 from DataBase.core import Base
 
-HEAD = "0002_timestamptz"
+HEAD = "0003_bike_description_text"
 ADMIN_URL = make_url(os.environ["TEST_DATABASE_URL"])
 
 LEGACY_DDL = """

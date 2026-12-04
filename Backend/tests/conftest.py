@@ -21,6 +21,7 @@ from sqlalchemy import text
 
 from DataBase.core import Base, SessionLocal, engine, get_db
 from main import app
+from migrate import migrate as run_alembic
 from tables import bikes, otp_codes, refresh_tokens, sell_bikes, sell_listings, spare_parts, users  # noqa: F401
 from tables.users import User
 from utils.rate_limit import limiter
@@ -31,10 +32,11 @@ DEFAULT_PASSWORD = "Passw0rd!test"
 
 @pytest.fixture(scope="session", autouse=True)
 def _schema():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    """Build the schema through the real Alembic migrations, not create_all."""
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    run_alembic(engine.url.render_as_string(hide_password=False))
     yield
-    Base.metadata.drop_all(bind=engine)
     engine.dispose()
 
 

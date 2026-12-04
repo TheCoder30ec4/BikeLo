@@ -2,6 +2,7 @@ import logging
 import os
 import uuid
 from pathlib import Path
+from urllib.parse import unquote
 
 from fastapi import HTTPException, UploadFile
 
@@ -174,7 +175,7 @@ def delete_files_for_urls(urls: list[str]) -> None:
     for url in urls:
         if not url.startswith("/static/"):
             continue
-        path = _resolve(url.removeprefix("/static/"))
+        path = _resolve(unquote(url.removeprefix("/static/")))
         if path is None:
             continue
         try:
