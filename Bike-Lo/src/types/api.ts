@@ -1,5 +1,5 @@
 /**
- * Types aligned with BikeLo Backend OpenAPI schemas.
+ * Types aligned with 2TruePrice API OpenAPI schemas.
  */
 
 // ----- Auth -----
