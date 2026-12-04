@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import ForgotPasswordDialog from '@/components/ForgotPasswordDialog';
-import logoLight from '@/assets/logo-light.png';
+import logoLight from '@/assets/brand/logo-horizontal.svg';
 
 export default function Auth() {
   const location = useLocation();
@@ -161,7 +161,7 @@ export default function Auth() {
           <div className="grid md:grid-cols-2 min-h-[580px] relative">
             {/* ── Sliding Overlay Panel ── */}
             <motion.div
-              className="hidden md:flex absolute top-0 bottom-0 w-1/2 z-10 bg-[#f7931e] flex-col items-center justify-center p-10 text-white"
+              className="hidden md:flex absolute top-0 bottom-0 w-1/2 z-10 bg-[#E10600] flex-col items-center justify-center p-10 text-white"
               animate={isSignUp ? 'signup' : 'signin'}
               variants={overlayVariants}
               transition={{
@@ -193,7 +193,7 @@ export default function Auth() {
 
                   <h2
                     className="text-3xl md:text-4xl font-bold mb-3 text-white"
-                    style={{ fontFamily: "'Noto Serif', serif" }}
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
                     {isSignUp ? 'Welcome Back!' : 'Hello, Friend!'}
                   </h2>
@@ -207,7 +207,7 @@ export default function Auth() {
                     onClick={switchMode}
                     variant="outline"
                     className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-[var(--primary)] font-bold px-10 py-5 text-base rounded-full transition-all duration-300"
-                    style={{ fontFamily: "'Noto Serif', serif" }}
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
                     {isSignUp ? 'SIGN IN' : 'SIGN UP'}
                   </Button>
@@ -226,7 +226,7 @@ export default function Auth() {
               >
                 <motion.h1
                   className="text-3xl font-bold mb-1 text-black dark:text-white"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                   variants={itemVariants}
                 >
                   Sign In
@@ -285,7 +285,7 @@ export default function Auth() {
                     <button
                       type="button"
                       onClick={() => setForgotOpen(true)}
-                      className="text-sm text-muted-foreground hover:text-[#f7931e] transition-colors"
+                      className="text-sm text-muted-foreground hover:text-[#E10600] transition-colors"
                     >
                       Forgot password?
                     </button>
@@ -296,7 +296,7 @@ export default function Auth() {
                       type="submit"
                       className="w-full h-11 text-base font-bold bg-[var(--primary)] hover:bg-[var(--primary)] text-white rounded-lg"
                       disabled={isLoading || isSubmitting}
-                      style={{ fontFamily: "'Noto Serif', serif" }}
+                      style={{ fontFamily: "var(--font-display)" }}
                     >
                       {isLoading ? 'Signing in...' : 'SIGN IN'}
                     </Button>
@@ -311,8 +311,8 @@ export default function Auth() {
                   <button
                     type="button"
                     onClick={switchMode}
-                    className="text-sm font-bold text-[#f7931e] hover:text-[#e6851a]"
-                    style={{ fontFamily: "'Noto Serif', serif" }}
+                    className="text-sm font-bold text-[#E10600] hover:text-[#9E0000]"
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
                     Sign up
                   </button>
@@ -399,7 +399,7 @@ function SignUpForm({
     <>
       <motion.h1
         className="text-3xl font-bold mb-1 text-black dark:text-white"
-        style={{ fontFamily: "'Noto Serif', serif" }}
+        style={{ fontFamily: "var(--font-display)" }}
         variants={itemVariants}
       >
         Create Account
@@ -511,7 +511,7 @@ function SignUpForm({
             type="submit"
             className="w-full h-11 text-base font-bold bg-[var(--primary)] hover:bg-[var(--primary)] text-white rounded-lg mt-1"
             disabled={isLoading}
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             {isLoading ? 'Creating account...' : 'SIGN UP'}
           </Button>
@@ -526,8 +526,8 @@ function SignUpForm({
           <button
             type="button"
             onClick={switchMode}
-            className="text-sm font-bold text-[#f7931e] hover:text-[#e6851a]"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            className="text-sm font-bold text-[#E10600] hover:text-[#9E0000]"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Sign in
           </button>

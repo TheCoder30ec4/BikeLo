@@ -73,7 +73,7 @@ export default function Sell() {
       <div className="pt-16 min-h-screen flex items-center justify-center px-4">
         <Card className="max-w-md w-full">
           <CardHeader>
-            <CardTitle style={{ fontFamily: "'Noto Serif', serif" }}>Sell Your Bike</CardTitle>
+            <CardTitle style={{ fontFamily: "var(--font-display)" }}>Sell Your Bike</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">Please log in to submit your bike for sale.</p>
@@ -92,7 +92,7 @@ export default function Sell() {
         <div className="max-w-xl mx-auto">
           <h1
             className="text-3xl font-bold text-black dark:text-white mb-2"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Sell Your Bike
           </h1>
@@ -108,7 +108,7 @@ export default function Sell() {
 
           <Card>
             <CardHeader>
-              <CardTitle style={{ fontFamily: "'Noto Serif', serif" }}>Bike Details</CardTitle>
+              <CardTitle style={{ fontFamily: "var(--font-display)" }}>Bike Details</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">

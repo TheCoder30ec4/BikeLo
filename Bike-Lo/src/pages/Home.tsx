@@ -1,5 +1,4 @@
-import HomeHero from "@/components/hero/HomeHero";
-import BikeAssembly from "@/components/hero/BikeAssembly";
+import Hero from "@/components/Hero";
 import BrandMarquee from "@/components/BrandMarquee";
 import PremiumServices from "@/components/PremiumServices";
 import PopularBikes from "@/components/PopularBikes";
@@ -9,7 +8,7 @@ import BuySellSection from "@/components/BuySellSection";
 export default function Home() {
   return (
     <>
-      <HomeHero visual={<BikeAssembly />} />
+      <Hero />
       <BrandMarquee />
       <BuySellSection />
       <PremiumServices />

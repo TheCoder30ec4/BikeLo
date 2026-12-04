@@ -11,7 +11,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen px-4 py-20">
       <div className="container mx-auto max-w-4xl">
-        <h1 className="text-4xl font-bold mb-6" style={{ fontFamily: "'Noto Serif', serif" }}>
+        <h1 className="text-4xl font-bold mb-6" style={{ fontFamily: "var(--font-display)" }}>
           Admin Dashboard
         </h1>
         <p className="mb-6">Welcome, {user.name}. You have administrator access.</p>

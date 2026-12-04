@@ -49,11 +49,11 @@ export default function BenefitsSection() {
           {benefits.map((benefit, index) => (
             <div
               key={index}
-              className="flex flex-col items-center text-center p-6 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-[#f7931e] transition-colors duration-300"
+              className="flex flex-col items-center text-center p-6 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg hover:border-[#E10600] transition-colors duration-300"
               style={{ backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined }}
             >
-              <div className="text-[#f7931e] mb-4">{benefit.icon}</div>
-              <h3 className="text-lg font-bold mb-2 text-black dark:text-white" style={{ fontFamily: "'Noto Serif', serif" }}>
+              <div className="text-[#E10600] mb-4">{benefit.icon}</div>
+              <h3 className="text-lg font-bold mb-2 text-black dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
                 {benefit.title}
               </h3>
               <p className="text-sm text-gray-600 dark:text-gray-300">{benefit.description}</p>

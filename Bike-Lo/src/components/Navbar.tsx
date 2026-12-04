@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, User, Menu } from "lucide-react";
-import logoDark from "@/assets/logo-dark.png";
-import logoLight from "@/assets/logo-light.png";
+import { User, Menu } from "lucide-react";
+import logoDark from "@/assets/brand/logo-horizontal.svg";
+import logoLight from "@/assets/brand/logo-horizontal.svg";
 import {
   Sheet,
   SheetContent,
@@ -24,7 +24,7 @@ export default function Navbar() {
   const location = useLocation();
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
@@ -87,8 +87,8 @@ export default function Navbar() {
             >
               <img
                 src={resolvedTheme === 'dark' ? logoLight : logoDark}
-                alt="Bike-Lo"
-                className="h-25 w-auto object-contain"
+                alt="2TruePrice"
+                className="h-9 md:h-10 w-auto object-contain mt-2"
               />
             </Link>
           </div>
@@ -103,12 +103,12 @@ export default function Navbar() {
                       <Link
                         to={link.to}
                         className={cn(
-                          "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-[15px] font-bold transition-colors hover:text-[#f7931e] focus:outline-none disabled:pointer-events-none disabled:opacity-50",
+                          "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-[15px] font-bold transition-colors hover:text-[#E10600] focus:outline-none disabled:pointer-events-none disabled:opacity-50",
                           isActive(link.to)
-                            ? "text-[#f7931e]"
+                            ? "text-[#E10600]"
                             : resolvedTheme === 'dark' ? "text-white" : "text-black"
                         )}
-                        style={{ fontFamily: "'Noto Serif', serif" }}
+                        style={{ fontFamily: "var(--font-display)" }}
                       >
                         {link.label}
                       </Link>
@@ -128,9 +128,9 @@ export default function Navbar() {
                     variant="ghost"
                     className={cn(
                       "text-[15px] font-bold h-9 px-4",
-                      resolvedTheme === 'dark' ? "text-white hover:text-[#f7931e]" : "text-black hover:text-[#f7931e]"
+                      resolvedTheme === 'dark' ? "text-white hover:text-[#E10600]" : "text-black hover:text-[#E10600]"
                     )}
-                    style={{ fontFamily: "'Noto Serif', serif" }}
+                    style={{ fontFamily: "var(--font-display)" }}
                   >
                     Sign In
                   </Button>
@@ -139,8 +139,8 @@ export default function Navbar() {
                   <Button
                     className="text-[15px] font-bold h-9 px-4"
                     style={{
-                      backgroundColor: '#f7931e',
-                      fontFamily: "'Noto Serif', serif"
+                      backgroundColor: '#E10600',
+                      fontFamily: "var(--font-display)"
                     }}
                   >
                     Sign Up
@@ -154,52 +154,20 @@ export default function Navbar() {
                   className={cn(
                     "text-[15px] font-bold h-9 px-4 flex items-center gap-2",
                     isActive('/profile')
-                      ? "text-[#f7931e]"
-                      : resolvedTheme === 'dark' ? "text-white hover:text-[#f7931e]" : "text-black hover:text-[#f7931e]"
+                      ? "text-[#E10600]"
+                      : resolvedTheme === 'dark' ? "text-white hover:text-[#E10600]" : "text-black hover:text-[#E10600]"
                   )}
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   <User className="w-4 h-4" />
                   {user?.name?.split(' ')[0] || 'Profile'}
                 </Button>
               </Link>
             )}
-            <button
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              className={cn(
-                "p-2 rounded-full transition-all duration-300 hover:scale-110 flex items-center justify-center w-9 h-9",
-                resolvedTheme === 'dark'
-                  ? "bg-neutral-800 text-yellow-400 hover:bg-neutral-700"
-                  : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300"
-              )}
-              aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
-            </button>
           </div>
 
-          {/* Mobile Menu & Theme Toggle */}
+          {/* Mobile Menu */}
           <div className="flex md:hidden flex-shrink-0 items-center gap-2 ml-auto z-10">
-            <button
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              className={cn(
-                "p-2 rounded-full transition-all duration-300 hover:scale-110 flex items-center justify-center w-9 h-9",
-                resolvedTheme === 'dark'
-                  ? "bg-neutral-800 text-yellow-400 hover:bg-neutral-700"
-                  : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300"
-              )}
-              aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
-            </button>
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
@@ -212,8 +180,8 @@ export default function Navbar() {
                   <SheetTitle className="text-left">
                     <img
                       src={resolvedTheme === 'dark' ? logoLight : logoDark}
-                      alt="Bike-Lo"
-                      className="h-25 w-auto object-contain"
+                      alt="2TruePrice"
+                      className="h-9 md:h-10 w-auto object-contain mt-2"
                     />
                   </SheetTitle>
                 </SheetHeader>
@@ -226,10 +194,10 @@ export default function Navbar() {
                         className={cn(
                           "px-4 py-3 rounded-md text-lg font-bold transition-colors hover:bg-gray-100 dark:hover:bg-gray-800",
                           isActive(link.to)
-                            ? "text-[#f7931e] bg-orange-50 dark:bg-orange-900/20"
+                            ? "text-[#E10600] bg-red-50 dark:bg-red-900/20"
                             : resolvedTheme === 'dark' ? "text-white" : "text-black"
                         )}
-                        style={{ fontFamily: "'Noto Serif', serif" }}
+                        style={{ fontFamily: "var(--font-display)" }}
                       >
                         {link.label}
                       </Link>
@@ -243,7 +211,7 @@ export default function Navbar() {
                           <Button
                             variant="outline"
                             className="w-full justify-start text-[15px] font-bold h-12"
-                            style={{ fontFamily: "'Noto Serif', serif" }}
+                            style={{ fontFamily: "var(--font-display)" }}
                           >
                             Sign In
                           </Button>
@@ -252,8 +220,8 @@ export default function Navbar() {
                           <Button
                             className="w-full justify-start text-[15px] font-bold h-12"
                             style={{
-                              backgroundColor: '#f7931e',
-                              fontFamily: "'Noto Serif', serif"
+                              backgroundColor: '#E10600',
+                              fontFamily: "var(--font-display)"
                             }}
                           >
                             Sign Up
@@ -266,9 +234,9 @@ export default function Navbar() {
                           variant="outline"
                           className={cn(
                             "w-full justify-start text-[15px] font-bold h-12 flex items-center gap-2",
-                            isActive('/profile') && "text-[#f7931e] border-[#f7931e]"
+                            isActive('/profile') && "text-[#E10600] border-[#E10600]"
                           )}
-                          style={{ fontFamily: "'Noto Serif', serif" }}
+                          style={{ fontFamily: "var(--font-display)" }}
                         >
                           <User className="w-4 h-4" />
                           {user?.name || 'Profile'}

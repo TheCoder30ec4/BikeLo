@@ -108,8 +108,8 @@ export default function SellForm({ onSuccess }: SellFormProps) {
   return (
     <Card className="w-full !bg-white dark:!bg-gray-900/50 border border-gray-300 dark:border-gray-700 shadow-none">
       <CardHeader>
-        <CardTitle className="text-2xl flex items-center gap-2 text-black dark:text-white" style={{ fontFamily: "'Noto Serif', serif" }}>
-          <svg className="w-6 h-6 text-[#f7931e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <CardTitle className="text-2xl flex items-center gap-2 text-black dark:text-white" style={{ fontFamily: "var(--font-display)" }}>
+          <svg className="w-6 h-6 text-[#E10600]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Bike Details
@@ -125,7 +125,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
 
           {/* Vehicle Type Selection */}
           <div>
-            <Label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3" style={{ fontFamily: "'Noto Serif', serif" }}>
+            <Label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3" style={{ fontFamily: "var(--font-display)" }}>
               Bike Type
             </Label>
             <div className="grid grid-cols-2 gap-3">
@@ -287,7 +287,7 @@ export default function SellForm({ onSuccess }: SellFormProps) {
             type="submit"
             disabled={isSubmitting}
             className="w-full py-6 text-base font-semibold rounded-xl transition-all duration-200 bg-emerald-600 hover:bg-emerald-700 text-white"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             {isSubmitting ? (
               <>

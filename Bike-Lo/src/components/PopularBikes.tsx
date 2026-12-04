@@ -51,7 +51,7 @@ export default function PopularBikes() {
         {/* Section Title */}
         <h2
           className="text-2xl sm:text-3xl lg:text-4xl font-bold text-black dark:text-white text-center mb-8 lg:mb-10"
-          style={{ fontFamily: "'Noto Serif', serif" }}
+          style={{ fontFamily: "var(--font-display)" }}
         >
           See What's Popular
         </h2>
@@ -61,7 +61,7 @@ export default function PopularBikes() {
           {popularBikes.map((bike, index) => (
             <div
               key={bike.id}
-              className="bike-card dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-lg shadow-none hover:shadow-md hover:border-[#f7931e] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+              className="bike-card dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-lg shadow-none hover:shadow-md hover:border-[#E10600] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
               style={{ 
                 animationDelay: `${index * 0.1}s`,
                 backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined
@@ -72,7 +72,7 @@ export default function PopularBikes() {
                 {/* Wishlist Heart Icon */}
                 <button
                   onClick={() => toggleWishlist(bike.id)}
-                  className="absolute top-3 right-3 z-10 p-1.5 rounded-full border border-gray-300 dark:border-gray-600 bg-transparent dark:bg-gray-800 hover:border-[#f7931e] transition-colors duration-200"
+                  className="absolute top-3 right-3 z-10 p-1.5 rounded-full border border-gray-300 dark:border-gray-600 bg-transparent dark:bg-gray-800 hover:border-[#E10600] transition-colors duration-200"
                   aria-label={
                     wishlist.includes(bike.id)
                       ? "Remove from wishlist"
@@ -82,8 +82,8 @@ export default function PopularBikes() {
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
-                    fill={wishlist.includes(bike.id) ? "#f7931e" : "none"}
-                    stroke={wishlist.includes(bike.id) ? "#f7931e" : "#9ca3af"}
+                    fill={wishlist.includes(bike.id) ? "#E10600" : "none"}
+                    stroke={wishlist.includes(bike.id) ? "#E10600" : "#9ca3af"}
                     strokeWidth="2"
                     className="w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-200"
                   >
@@ -109,7 +109,7 @@ export default function PopularBikes() {
                 {/* Bike Name */}
                 <h3
                   className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 mb-1"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {bike.name}
                 </h3>
@@ -117,13 +117,13 @@ export default function PopularBikes() {
                 {/* Price */}
                 <p
                   className="text-lg sm:text-xl font-bold text-black dark:text-white mb-0.5"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {bike.price}
                 </p>
 
                 {/* EMI */}
-                <p className="text-xs sm:text-sm text-[#f7931e] font-medium">
+                <p className="text-xs sm:text-sm text-[#E10600] font-medium">
                   EMI from {bike.emi}
                 </p>
               </div>
@@ -135,8 +135,8 @@ export default function PopularBikes() {
         <div className="mt-8 lg:mt-10 text-center">
           <Link to="/bikes">
             <Button
-              className="bg-[#f7931e] hover:bg-[#e6851a] text-white font-semibold px-6 py-3 text-sm sm:text-base rounded-lg hover:scale-105 transition-transform duration-300"
-              style={{ fontFamily: "'Noto Serif', serif" }}
+              className="bg-[#E10600] hover:bg-[#9E0000] text-white font-semibold px-6 py-3 text-sm sm:text-base rounded-lg hover:scale-105 transition-transform duration-300"
+              style={{ fontFamily: "var(--font-display)" }}
             >
               Browse All Bikes
             </Button>

@@ -97,7 +97,7 @@ export function Dialog({ open, onOpenChange, children, title, label }: DialogPro
 
           {title && (
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800 pr-14 bg-gray-50/50 dark:bg-gray-800/30 rounded-t-xl">
-              <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-gray-100" style={{ fontFamily: "'Noto Serif', serif" }}>
+              <h2 id={titleId} className="text-xl font-semibold text-gray-900 dark:text-gray-100" style={{ fontFamily: "var(--font-display)" }}>
                 {title}
               </h2>
             </div>

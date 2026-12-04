@@ -41,7 +41,7 @@ export default function BrowseByStyle() {
         {/* Section Title */}
         <h2
           className="text-2xl sm:text-3xl lg:text-4xl font-bold text-black dark:text-white text-center mb-8 lg:mb-10"
-          style={{ fontFamily: "'Noto Serif', serif" }}
+          style={{ fontFamily: "var(--font-display)" }}
         >
           Browse By Style
         </h2>
@@ -52,7 +52,7 @@ export default function BrowseByStyle() {
             <Link
               key={category.id}
               to={`/bikes?style=${category.slug}`}
-              className="category-card group bg-transparent border border-gray-300 rounded-lg shadow-none hover:shadow-md hover:border-[#f7931e] transition-all duration-300 hover:scale-[1.02] overflow-hidden cursor-pointer"
+              className="category-card group bg-transparent border border-gray-300 rounded-lg shadow-none hover:shadow-md hover:border-[#E10600] transition-all duration-300 hover:scale-[1.02] overflow-hidden cursor-pointer"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               {/* Image Container */}
@@ -68,8 +68,8 @@ export default function BrowseByStyle() {
               {/* Category Label */}
               <div className="pb-4 sm:pb-5">
                 <p
-                  className="text-center text-base sm:text-lg font-medium text-black dark:text-white group-hover:text-[#f7931e] transition-colors duration-300"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  className="text-center text-base sm:text-lg font-medium text-black dark:text-white group-hover:text-[#E10600] transition-colors duration-300"
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {category.name}
                 </p>

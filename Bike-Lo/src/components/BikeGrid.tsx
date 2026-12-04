@@ -27,7 +27,7 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle }: B
         <div>
           <h1
             className="text-4xl sm:text-5xl font-black italic tracking-tighter uppercase text-black dark:text-white leading-none"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Catalog
           </h1>
@@ -44,7 +44,7 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle }: B
               aria-label="Sort bikes"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-transparent border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-bold text-[#f7931e] focus:ring-0 focus:border-[#f7931e]/50 cursor-pointer px-3 py-1.5 outline-none"
+              className="bg-transparent border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-bold text-[#E10600] focus:ring-0 focus:border-[#E10600]/50 cursor-pointer px-3 py-1.5 outline-none"
             >
               <option value="newest">Newest First</option>
               <option value="price-desc">Price: High to Low</option>
@@ -63,7 +63,7 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle }: B
                 d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h3 className="text-lg font-bold text-black dark:text-white mb-1" style={{ fontFamily: "'Noto Serif', serif" }}>
+          <h3 className="text-lg font-bold text-black dark:text-white mb-1" style={{ fontFamily: "var(--font-display)" }}>
             No bikes found
           </h3>
           <p className="text-sm text-neutral-400">Try adjusting your filters to see more results.</p>

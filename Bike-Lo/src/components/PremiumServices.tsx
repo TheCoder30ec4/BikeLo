@@ -62,13 +62,13 @@ export default function PremiumServices() {
         <div className="mb-12 lg:mb-16">
           <p
             className="text-xs sm:text-sm font-medium tracking-widest text-gray-500 dark:text-gray-400 uppercase mb-4"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             QUALITY SERVICE GUARANTEED
           </p>
           <h2
             className="text-2xl sm:text-4xl lg:text-5xl font-bold text-black dark:text-white leading-tight"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Premium Services
             <br />
@@ -81,7 +81,7 @@ export default function PremiumServices() {
           {services.map((service, index) => (
             <Card
               key={index}
-              className="service-card flex flex-col h-full dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-xl shadow-none hover:shadow-md hover:border-[#f7931e] transition-all duration-300 overflow-hidden"
+              className="service-card flex flex-col h-full dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-xl shadow-none hover:shadow-md hover:border-[#E10600] transition-all duration-300 overflow-hidden"
               style={{ 
                 animationDelay: `${index * 0.1}s`,
                 backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined
@@ -101,7 +101,7 @@ export default function PremiumServices() {
               <CardHeader className="flex-none pt-2">
                 <CardTitle
                   className="text-lg font-bold text-black dark:text-white"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  style={{ fontFamily: "var(--font-display)" }}
                 >
                   {service.title}
                 </CardTitle>
@@ -113,8 +113,8 @@ export default function PremiumServices() {
 
               <CardFooter className="flex-none mt-auto pt-4">
                 <Button
-                  className="bg-[#f7931e] hover:bg-[#e6851a] text-white font-semibold px-6 py-2 rounded-md hover:scale-105 transition-transform duration-300"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
+                  className="bg-[#E10600] hover:bg-[#9E0000] text-white font-semibold px-6 py-2 rounded-md hover:scale-105 transition-transform duration-300"
+                  style={{ fontFamily: "var(--font-display)" }}
                   onClick={() => {
                     if (service.cta === "GET INSURED") {
                       setIsSellModalOpen(true);

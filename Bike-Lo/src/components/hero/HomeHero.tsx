@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 export default function HomeHero({ visual }: { visual: ReactNode }) {
   return (
-    <section className="bg-white">
+    <section className="relative">
       <div className="container mx-auto grid min-h-[min(640px,calc(100vh-4rem))] grid-cols-1 items-center gap-8 px-4 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-12">
         <div className="min-w-0">
           <h1 className="font-display text-5xl font-bold leading-[0.95] text-brand-ink [overflow-wrap:break-word] sm:text-6xl lg:text-7xl">

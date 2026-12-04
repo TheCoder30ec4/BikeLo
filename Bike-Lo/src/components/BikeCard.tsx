@@ -16,7 +16,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
 
   return (
     <div
-      className="group relative bg-white/5 dark:bg-neutral-900/60 border border-white/10 dark:border-neutral-800 rounded-xl overflow-hidden hover:border-[#f7931e]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_20px_50px_rgba(247,147,30,0.08)] transition-all duration-500 focus-within:ring-2 focus-within:ring-[#f7931e] backdrop-blur-sm"
+      className="group relative bg-white/5 dark:bg-neutral-900/60 border border-white/10 dark:border-neutral-800 rounded-xl overflow-hidden hover:border-[#E10600]/40 hover:shadow-[0_20px_50px_rgba(0,0,0,0.4)] dark:hover:shadow-[0_20px_50px_rgba(247,147,30,0.08)] transition-all duration-500 focus-within:ring-2 focus-within:ring-[#E10600] backdrop-blur-sm"
     >
       {/* Image */}
       <div className="aspect-[4/3] overflow-hidden relative">
@@ -37,7 +37,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
           {bike.tags?.map((tag) => (
             <Badge
               key={tag}
-              className="bg-[#f7931e] text-white text-[10px] px-2 py-0.5 uppercase tracking-wide font-bold italic border-0"
+              className="bg-[#E10600] text-white text-[10px] px-2 py-0.5 uppercase tracking-wide font-bold italic border-0"
             >
               {tag}
             </Badge>
@@ -54,7 +54,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
         >
           <svg
             aria-hidden="true"
-            className={`w-4 h-4 ${isWishlisted ? "fill-[#f7931e] text-[#f7931e]" : "fill-none text-white"}`}
+            className={`w-4 h-4 ${isWishlisted ? "fill-[#E10600] text-[#E10600]" : "fill-none text-white"}`}
             viewBox="0 0 24 24"
             stroke="currentColor"
             strokeWidth={2}
@@ -69,7 +69,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
 
         {/* Price overlay bottom-right */}
         <div className="absolute bottom-3 right-3 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-lg">
-          <span className="text-white font-bold text-base tracking-tight" style={{ fontFamily: "'Noto Serif', serif" }}>
+          <span className="text-white font-bold text-base tracking-tight" style={{ fontFamily: "var(--font-display)" }}>
             {formatPrice(bike.price)}
           </span>
         </div>
@@ -80,8 +80,8 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
         {/* Title + location */}
         <div className="space-y-0.5">
           <h3
-            className="text-lg font-bold text-black dark:text-white uppercase italic leading-tight group-hover:text-[#f7931e] transition-colors"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            className="text-lg font-bold text-black dark:text-white uppercase italic leading-tight group-hover:text-[#E10600] transition-colors"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             <Link to={`/buy/${encodeURIComponent(bike.id)}`} className="focus:outline-none after:absolute after:inset-0">
               {bike.year} {bike.brand} {bike.model}
@@ -112,9 +112,9 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
         {/* EMI + CTA */}
         <div className="flex items-center justify-between pt-1 border-t border-neutral-200 dark:border-neutral-800">
           <span className="text-xs text-neutral-500">
-            EMI <span className="text-[#f7931e] font-semibold">₹{bike.emi.toLocaleString()}/mo</span>
+            EMI <span className="text-[#E10600] font-semibold">₹{bike.emi.toLocaleString()}/mo</span>
           </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 group-hover:text-[#f7931e] border border-neutral-300 dark:border-neutral-700 group-hover:border-[#f7931e]/50 px-3 py-1.5 rounded transition-all">
+          <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 group-hover:text-[#E10600] border border-neutral-300 dark:border-neutral-700 group-hover:border-[#E10600]/50 px-3 py-1.5 rounded transition-all">
             View Details →
           </span>
         </div>
