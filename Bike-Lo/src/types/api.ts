@@ -1,5 +1,5 @@
 /**
- * Types aligned with BikeLo Backend OpenAPI schemas.
+ * Types aligned with 2TruePrice API OpenAPI schemas.
  */
 
 // ----- Auth -----
@@ -8,8 +8,15 @@ export interface SignupRequest {
   email: string;
   password: string;
   phone: string;
-  role?: string;
-  status?: string;
+}
+
+export interface SignupResponse {
+  message: string;
+  email: string;
+}
+
+export interface MessageResponse {
+  message: string;
 }
 
 export interface LoginRequest {
@@ -30,7 +37,8 @@ export interface UserResponse {
   phone: string;
   role: string;
   status: string;
-  created_at: string;
+  is_verified?: boolean;
+  created_at?: string;
 }
 
 export interface UpdateRoleRequest {
@@ -41,8 +49,10 @@ export interface ForgotPasswordRequest {
   email: string;
 }
 
+/** The OTP field is named "verify-otp" on the wire (contract alias). */
 export interface ResetPasswordRequest {
-  token: string;
+  email: string;
+  "verify-otp": string;
   new_password: string;
 }
 
@@ -62,6 +72,9 @@ export interface BikeResponse {
   ownership: number;
   price: number;
   insurance: boolean;
+  is_new: boolean;
+  description: string | null;
+  is_ad: boolean;
   image_count: number;
   created_at: string;
   updated_at: string | null;
@@ -76,6 +89,9 @@ export interface UpdateBikeRequest {
   ownership?: number | null;
   price?: number | null;
   insurance?: boolean | null;
+  is_new?: boolean | null;
+  description?: string | null;
+  is_ad?: boolean | null;
 }
 
 // ----- Sell Bikes -----
@@ -114,4 +130,12 @@ export interface SellListingResponse {
   finance_hypothecation: boolean;
   original_rc_available: boolean;
   created_at: string;
+}
+
+// ----- Leads -----
+export interface LeadCaptureRequest {
+  bike_id: number;
+  name: string;
+  phone: string;
+  message?: string | null;
 }

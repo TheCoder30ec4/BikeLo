@@ -12,7 +12,7 @@ const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: 30 }, (_, i) => currentYear - i);
 
 export default function Sell() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const [model, setModel] = useState("");
   const [year, setYear] = useState<number | "">("");
@@ -66,17 +66,19 @@ export default function Sell() {
     }
   };
 
+  if (isLoading) return <div role="status" className="pt-28 text-center text-ink-muted">Loading...</div>;
+
   if (!isAuthenticated || !user) {
     return (
       <div className="pt-16 min-h-screen flex items-center justify-center px-4">
         <Card className="max-w-md w-full">
           <CardHeader>
-            <CardTitle style={{ fontFamily: "'Noto Serif', serif" }}>Sell Your Bike</CardTitle>
+            <CardTitle className="text-3xl" style={{ fontFamily: "var(--font-display)" }}>Sell your bike</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-muted-foreground">Please log in to submit your bike for sale.</p>
+            <p className="text-ink-muted">Sign in to submit your bike for sale.</p>
             <Button onClick={() => navigate("/login")} className="w-full">
-              Go to Login
+              Sign in to continue
             </Button>
           </CardContent>
         </Card>
@@ -89,29 +91,29 @@ export default function Sell() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="max-w-xl mx-auto">
           <h1
-            className="text-3xl font-bold text-black dark:text-white mb-2"
-            style={{ fontFamily: "'Noto Serif', serif" }}
+            className="text-5xl text-brand-ink mb-2"
+            style={{ fontFamily: "var(--font-display)" }}
           >
             Sell Your Bike
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+          <p className="text-ink-muted mb-6">
             Fill in the details below to list your bike for sale.
           </p>
 
           {success && (
-            <div className="mb-6 p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200">
+            <div className="mb-6 p-4 rounded-lg bg-surface-2 border border-line text-brand-ink">
               Your listing has been submitted successfully.
             </div>
           )}
 
           <Card>
             <CardHeader>
-              <CardTitle style={{ fontFamily: "'Noto Serif', serif" }}>Bike Details</CardTitle>
+              <CardTitle style={{ fontFamily: "var(--font-display)" }}>Bike Details</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {error && (
-                  <div className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg">
+                  <div role="alert" className="text-sm text-brand-red-deep bg-surface-2 p-3 rounded-lg">
                     {error}
                   </div>
                 )}
@@ -200,6 +202,12 @@ export default function Sell() {
                     type="button"
                     variant="outline"
                     onClick={() => {
+                      setModel("");
+                      setYear("");
+                      setNoOfOwners(1);
+                      setInsuranceAvailable("no");
+                      setFinanceHypothecation("no");
+                      setOriginalRcAvailable("no");
                       setError(null);
                       setSuccess(false);
                     }}

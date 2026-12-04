@@ -1,22 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Dialog } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { createBike } from '@/services/bikeService';
 
 export default function AdminAddBike() {
-  const { user } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!user || user.role !== 'admin') {
-      navigate('/', { replace: true });
-    }
-  }, [user, navigate]);
 
   const [make, setMake] = useState('');
   const [modelName, setModelName] = useState('');
@@ -25,6 +18,9 @@ export default function AdminAddBike() {
   const [ownership, setOwnership] = useState<number | ''>('');
   const [price, setPrice] = useState<number | ''>('');
   const [insurance, setInsurance] = useState(false);
+  const [isNew, setIsNew] = useState(false);
+  const [isAd, setIsAd] = useState(false);
+  const [description, setDescription] = useState('');
   const [files, setFiles] = useState<
     { id: string; file: File; preview: string | null }[]
   >([]);
@@ -50,12 +46,19 @@ export default function AdminAddBike() {
   const addFiles = async (incoming: FileList | File[]) => {
     const arr = Array.from(incoming);
     const allowed = MAX_FILES - files.length;
+    if (arr.length > allowed) toast.error(`Only ${MAX_FILES} images are allowed.`);
     const slice = arr.slice(0, allowed);
     const newItems: { id: string; file: File; preview: string | null }[] = [];
     for (const f of slice) {
-      if (!f.type.startsWith('image/')) continue;
+      if (!f.type.startsWith('image/')) {
+        toast.error(`${f.name} is not an image.`);
+        continue;
+      }
       // limit file size to 5MB
-      if (f.size > 5 * 1024 * 1024) continue;
+      if (f.size > 5 * 1024 * 1024) {
+        toast.error(`${f.name} is larger than 5 MB.`);
+        continue;
+      }
       const preview = await createPreview(f);
       newItems.push({ id: Date.now().toString() + Math.random(), file: f, preview });
     }
@@ -66,7 +69,7 @@ export default function AdminAddBike() {
     if (!make.trim() || !modelName.trim()) return 'Make and model are required';
     if (!year || Number(year) < 1900 || Number(year) > 2100 || !Number.isInteger(Number(year))) return 'Enter a valid year between 1900 and 2100';
     if (kmDriven === '' || Number(kmDriven) < 0) return 'Enter valid km driven';
-    if (ownership === '' || Number(ownership) < 0) return 'Enter valid ownership count';
+    if (ownership === '' || Number(ownership) < 1) return 'Ownership must be 1 or more';
     if (price === '' || Number(price) < 0) return 'Enter valid price';
     return null;
   };
@@ -91,16 +94,17 @@ export default function AdminAddBike() {
       fd.append('km_driven', String(Number(kmDriven)));
       fd.append('ownership', String(Number(ownership)));
       fd.append('price', String(Number(price)));
+      fd.append('description', description.trim());
       fd.append('insurance', insurance ? 'true' : 'false');
-      if (files[0]) fd.append('image_1', files[0].file);
-      if (files[1]) fd.append('image_2', files[1].file);
+      fd.append('is_new', isNew ? 'true' : 'false');
+      fd.append('ads', isAd ? 'true' : 'false');
+      files.slice(0, MAX_FILES).forEach((f, i) => fd.append(`image_${i + 1}`, f.file));
 
       setIsUploading(true);
       await createBike(fd);
       setUploadComplete(true);
       toast.success('Bike added successfully!');
     } catch (err) {
-      console.error(err);
       const msg = err instanceof Error ? err.message : 'Failed to save bike.';
       setError(msg);
       toast.error(msg);
@@ -110,14 +114,12 @@ export default function AdminAddBike() {
     }
   };
 
-  if (!user || user.role !== 'admin') return null;
-
   return (
     <div className="min-h-screen px-4 py-12">
       <div className="container mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold mb-4">Add Bike</h1>
+        <h1 className="text-5xl text-brand-ink mb-4">Add bike</h1>
         <form onSubmit={handleSubmit} className="space-y-4 bg-card p-6 rounded-lg border border-border">
-          {error && <div className="text-sm text-red-600">{error}</div>}
+          {error && <div role="alert" className="text-sm text-brand-red-deep">{error}</div>}
 
           <div>
             <Label htmlFor="make">Make</Label>
@@ -151,9 +153,30 @@ export default function AdminAddBike() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Checkbox id="insurance" checked={insurance} onChange={(e) => setInsurance(e.target.checked)} />
-            <Label htmlFor="insurance" className="mb-0">Insurance</Label>
+          <div>
+            <Label htmlFor="description">Description</Label>
+            <textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={4}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-3">
+              <Checkbox id="insurance" checked={insurance} onChange={(e) => setInsurance(e.target.checked)} />
+              <Label htmlFor="insurance" className="mb-0">Insurance</Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <Checkbox id="isNew" checked={isNew} onChange={(e) => setIsNew(e.target.checked)} />
+              <Label htmlFor="isNew" className="mb-0">New bike</Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <Checkbox id="isAd" checked={isAd} onChange={(e) => setIsAd(e.target.checked)} />
+              <Label htmlFor="isAd" className="mb-0">Show as ad (hidden from the catalog)</Label>
+            </div>
           </div>
 
           <div>
@@ -191,8 +214,8 @@ export default function AdminAddBike() {
                 }}
               />
               <div className="flex flex-col items-center gap-3">
-                <div className="text-muted-foreground text-sm">
-                  PNG, JPG up to 5MB each (max 2 files)
+                <div className="text-ink-muted text-sm">
+                  PNG or JPG, up to 5 MB each (max 6 files)
                 </div>
                 <div className="flex gap-2">
                   <Button type="button" onClick={() => fileInputRef.current?.click()}>Select images</Button>
@@ -206,8 +229,8 @@ export default function AdminAddBike() {
                 <div className="mt-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <h4 className="text-sm font-medium">Gallery ({files.length}/{MAX_FILES})</h4>
-                    <div className="text-muted-foreground text-xs">
-                      Total: {files.reduce((acc, f) => acc + f.file.size, 0)} bytes
+                    <div className="text-ink-muted text-sm">
+                      Total: {(files.reduce((acc, f) => acc + f.file.size, 0) / (1024 * 1024)).toFixed(1)} MB
                     </div>
                   </div>
                 </div>
@@ -215,10 +238,10 @@ export default function AdminAddBike() {
                 <div className="mt-3 grid grid-cols-3 gap-3">
                   {files.map((f) => (
                     <div key={f.id} className="relative group">
-                      <img src={f.preview || ''} alt={f.file.name} className="w-full h-40 object-cover rounded" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2">
-                        <Button size="icon" variant="secondary" onClick={() => setSelectedPreview(f.preview)}>View</Button>
-                        <Button size="icon" variant="ghost" onClick={() => setFiles((prev) => prev.filter((p) => p.id !== f.id))}>Remove</Button>
+                      <img src={f.preview || ''} alt={f.file.name} width={320} height={160} loading="lazy" className="w-full h-40 object-cover rounded" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 flex items-center justify-center gap-2">
+                        <Button type="button" size="sm" variant="secondary" onClick={() => setSelectedPreview(f.preview)}>View</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setFiles((prev) => prev.filter((p) => p.id !== f.id))}>Remove</Button>
                       </div>
                       <div className="mt-1 text-xs truncate">{f.file.name}</div>
                     </div>
@@ -232,19 +255,19 @@ export default function AdminAddBike() {
             <Button type="submit" disabled={isSubmitting || isUploading}>
               {isUploading ? 'Uploading...' : isSubmitting ? 'Saving...' : 'Add Bike'}
             </Button>
-            <Button variant="outline" onClick={() => navigate('/admin')}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => navigate('/admin')}>Cancel</Button>
           </div>
         </form>
         
         {/* Upload Status */}
         {uploadComplete && (
-          <div className="mt-6 p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800">
+          <div className="mt-6 p-4 rounded-lg bg-surface-2 border border-line">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="font-semibold text-green-800 dark:text-green-200">Upload completed</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Your bike and images were uploaded successfully.</p>
+                <h3 className="font-semibold text-brand-ink">Upload completed</h3>
+                <p className="text-sm text-ink-muted">Your bike and images were uploaded successfully.</p>
                 {uploadErrors.length > 0 && (
-                  <div className="mt-2 text-sm text-red-600 dark:text-red-400">
+                  <div className="mt-2 text-sm text-brand-red-deep">
                     Some uploads failed:
                     <ul className="list-disc ml-5">
                       {uploadErrors.map((err, i) => (
@@ -255,32 +278,20 @@ export default function AdminAddBike() {
                 )}
               </div>
               <div className="flex gap-2">
-                <Button onClick={() => {
+                <Button type="button" onClick={() => {
+                  setDescription(''); setIsNew(false); setIsAd(false);
                   setMake(''); setModelName(''); setYear(''); setKmDriven(''); setOwnership(''); setPrice(''); setInsurance(false);
                   setFiles([]); setUploadErrors([]); setUploadComplete(false);
                 }}>Add another</Button>
-                <Button variant="outline" onClick={() => navigate('/admin')}>Go to Admin</Button>
+                <Button type="button" variant="outline" onClick={() => navigate('/admin')}>Go to Admin</Button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Preview Dialog */}
-        {selectedPreview && (
-          <div>
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setSelectedPreview(null)}>
-              <div className="fixed inset-0 bg-black/50" />
-              <div className="relative z-50 w-full max-w-3xl">
-                <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl p-6">
-                  <img src={selectedPreview} alt="preview" className="w-full h-auto object-contain rounded" />
-                  <div className="mt-4 text-right">
-                    <Button onClick={() => setSelectedPreview(null)}>Close</Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        <Dialog open={!!selectedPreview} onOpenChange={(o) => !o && setSelectedPreview(null)} label="Image preview" >
+          {selectedPreview && <img src={selectedPreview} alt="Selected bike, full size" width={1200} height={900} className="w-full h-auto object-contain rounded" />}
+        </Dialog>
       </div>
     </div>
   );

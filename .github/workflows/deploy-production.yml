@@ -1,0 +1,47 @@
+name: deploy-production
+
+# Manual only. This machine is LAN-only and the repo is public, so no self-hosted
+# runner (fork PRs could run code on the host). Staging auto-deploys from develop via
+# deploy/autodeploy-staging.sh (user crontab); production deploys are run on the host
+# after the owner's go. See deploy/coolify.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    # Required reviewer (TheCoder30ec4) is enforced by the GitHub environment.
+    environment: production
+    timeout-minutes: 40
+    env:
+      COOLIFY_URL: ${{ vars.COOLIFY_URL }}
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      API_UUID: ${{ vars.COOLIFY_PROD_API_UUID }}
+      WEB_UUID: ${{ vars.COOLIFY_PROD_WEB_UUID }}
+      API_URL: ${{ vars.PROD_API_URL }}
+      WEB_URL: ${{ vars.PROD_WEB_URL }}
+    steps:
+      - name: Check configuration
+        run: |
+          for v in COOLIFY_URL COOLIFY_TOKEN API_UUID WEB_UUID API_URL WEB_URL; do
+            [ -n "${!v}" ] || { echo "::error::COOLIFY_PROD_* not configured ($v is empty for environment production)"; exit 1; }
+          done
+      - name: Deploy api then web via Coolify
+        run: |
+          for uuid in "$API_UUID" "$WEB_UUID"; do
+            curl -fsS -H "Authorization: Bearer $COOLIFY_TOKEN" \
+              "$COOLIFY_URL/api/v1/deploy?uuid=$uuid&force=false" >/dev/null
+            echo "deploy queued for $uuid"
+          done
+      - name: Smoke test
+        run: |
+          curl -fsS --retry 30 --retry-delay 10 --retry-all-errors "$API_URL/healthz"; echo
+          curl -fsS -o /dev/null --retry 30 --retry-delay 10 --retry-all-errors "$WEB_URL/"
+          echo "smoke ok"

@@ -1,14 +1,19 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from DataBase.core import get_db
 from DTOs.auth_DTO import (
     ForgotPasswordRequest,
     LoginRequest,
+    LogoutRequest,
+    Message,
     RefreshRequest,
+    ResendOTPRequest,
     ResetPasswordRequest,
     SignupRequest,
+    SignupResponse,
     TokenResponse,
     UpdateRoleRequest,
     UserResponse,
@@ -21,20 +26,14 @@ from utils.rate_limit import limiter
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/signup", response_model=TokenResponse)
+@router.post("/signup", response_model=SignupResponse, status_code=201)
 @limiter.limit("5/minute")
 def signup(
     request: Request,
     data: SignupRequest,
     db: Session = Depends(get_db),
 ):
-    service = AuthService(db)
-    access, refresh = service.signup(data)
-    return TokenResponse(
-        access_token=access,
-        refresh_token=refresh,
-        token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
-    )
+    return AuthService(db).signup(data)
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -55,13 +54,18 @@ def login(
 
 
 @router.post("/swagger-token", response_model=TokenResponse, include_in_schema=False)
+@limiter.limit("5/minute")
 def swagger_login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
     """FastAPI Swagger UI login form endpoint"""
     service = AuthService(db)
-    login_data = LoginRequest(email=form_data.username, password=form_data.password)
+    try:
+        login_data = LoginRequest(email=form_data.username, password=form_data.password)
+    except ValidationError:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
     access, refresh = service.login(login_data)
     return TokenResponse(
         access_token=access,
@@ -71,7 +75,9 @@ def swagger_login(
 
 
 @router.post("/refresh", response_model=TokenResponse)
+@limiter.limit("20/minute")
 def refresh(
+    request: Request,
     data: RefreshRequest,
     db: Session = Depends(get_db),
 ):
@@ -82,6 +88,13 @@ def refresh(
         refresh_token=refresh,
         token_type="bearer",  # nosec B106 — OAuth2 token type, not a password
     )
+
+
+@router.post("/logout", status_code=204)
+@limiter.limit("20/minute")
+def logout(request: Request, data: LogoutRequest, db: Session = Depends(get_db)):
+    AuthService(db).logout(data.refresh_token)
+    return Response(status_code=204)
 
 
 @router.get("/me")
@@ -123,25 +136,33 @@ def update_user_role(
     return UserResponse.model_validate(user)
 
 
-@router.post("/verify-otp")
+@router.post("/verify-otp", response_model=Message)
+@limiter.limit("10/minute")
 def verify_otp(
+    request: Request,
     data: VerifyOTPRequest,
     db: Session = Depends(get_db),
 ):
     """Verify OTP and activate account."""
-    service = AuthService(db)
-    return service.verify_account(data)
+    return AuthService(db).verify_account(data)
 
 
-@router.post("/forgot-password")
-def forgot_password(data: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    """Send reset link/OTP to email."""
-    service = AuthService(db)
-    return service.forgot_password(data.email)
+@router.post("/resend-otp", response_model=Message, status_code=202)
+@limiter.limit("3/minute;10/hour")
+def resend_otp(request: Request, data: ResendOTPRequest, db: Session = Depends(get_db)):
+    """Resend verification OTP. Uniform response whether or not the email exists."""
+    return AuthService(db).resend_otp(data.email)
 
 
-@router.post("/reset-password")
-def reset_password(data: ResetPasswordRequest, db: Session = Depends(get_db)):
+@router.post("/forgot-password", response_model=Message)
+@limiter.limit("3/minute")
+def forgot_password(request: Request, data: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Send reset OTP to email."""
+    return AuthService(db).forgot_password(data.email)
+
+
+@router.post("/reset-password", response_model=Message)
+@limiter.limit("5/minute")
+def reset_password(request: Request, data: ResetPasswordRequest, db: Session = Depends(get_db)):
     """Reset password with OTP from email."""
-    service = AuthService(db)
-    return service.reset_password(data)
+    return AuthService(db).reset_password(data)

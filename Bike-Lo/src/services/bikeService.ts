@@ -1,5 +1,5 @@
-import { API_BASE, fetchWithAuth, getAccessToken } from "@/lib/api";
-import type { BikeResponse, UpdateBikeRequest } from "@/types/api";
+import { API_BASE, fetchWithAuth, parseJson } from "@/lib/api";
+import type { BikeResponse, LeadCaptureRequest, UpdateBikeRequest } from "@/types/api";
 import type { Bike } from "@/types/bike";
 
 /** Build full image URL for API image paths. */
@@ -28,37 +28,21 @@ export function mapBikeResponseToBike(b: BikeResponse): Bike {
   };
 }
 
-async function parseJson<T>(res: Response): Promise<T> {
-  const text = await res.text();
-  let data: T;
-  try {
-    data = text ? (JSON.parse(text) as T) : ({} as T);
-  } catch {
-    throw new Error(text || res.statusText || "Invalid response");
-  }
-  if (!res.ok) {
-    const msg = (data as any)?.detail ?? (data as any)?.message ?? text;
-    throw new Error(Array.isArray(msg) ? msg.map((e: any) => e.msg || e).join(", ") : String(msg));
-  }
-  return data;
-}
-
-/** List all bikes (requires auth). */
-export async function getBikes(): Promise<BikeResponse[]> {
-  const res = await fetchWithAuth("/bikes/");
+/** List all bikes (public endpoint; includes ads, filter client-side). */
+export async function getBikes(signal?: AbortSignal): Promise<BikeResponse[]> {
+  const res = await fetch(`${API_BASE}/bikes/`, { signal });
   return parseJson<BikeResponse[]>(res);
 }
 
-/** Create a bike with multipart form (requires auth). */
+/** Get one bike (public endpoint). */
+export async function getBike(bikeId: number | string, signal?: AbortSignal): Promise<BikeResponse> {
+  const res = await fetch(`${API_BASE}/bikes/${encodeURIComponent(String(bikeId))}`, { signal });
+  return parseJson<BikeResponse>(res);
+}
+
+/** Create a bike with multipart form (admin). */
 export async function createBike(formData: FormData): Promise<BikeResponse> {
-  const token = getAccessToken();
-  const headers: HeadersInit = {};
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-  const res = await fetch(`${API_BASE}/bikes/`, {
-    method: "POST",
-    headers,
-    body: formData,
-  });
+  const res = await fetchWithAuth("/bikes/", { method: "POST", body: formData });
   return parseJson<BikeResponse>(res);
 }
 
@@ -72,15 +56,8 @@ export async function updateBike(bikeId: number, data: UpdateBikeRequest): Promi
   return parseJson<BikeResponse>(res);
 }
 
-/** Capture a lead (Book Now / Sell enquiry). Requires auth. */
-export interface LeadCapturePayload {
-  email: string;
-  subject: string;
-  UserHTML: string;
-  AdminHTML: string;
-}
-
-export async function bookBikeLeadApi(payload: LeadCapturePayload): Promise<{ message: string }> {
+/** Capture a lead (Book Now). The backend builds and sends the emails. */
+export async function bookBikeLeadApi(payload: LeadCaptureRequest): Promise<{ message: string }> {
   const res = await fetchWithAuth("/leads/capture", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -89,17 +66,8 @@ export async function bookBikeLeadApi(payload: LeadCapturePayload): Promise<{ me
   return parseJson<{ message: string }>(res);
 }
 
-/** Delete a bike by id (requires auth). */
+/** Delete a bike by id (admin). */
 export async function deleteBike(bikeId: number): Promise<void> {
   const res = await fetchWithAuth(`/bikes/${bikeId}`, { method: "DELETE" });
-  if (!res.ok) {
-    const text = await res.text();
-    let detail: unknown;
-    try {
-      detail = text ? JSON.parse(text) : {};
-    } catch {
-      throw new Error(text || "Failed to delete bike");
-    }
-    throw new Error((detail as any)?.detail ?? text);
-  }
+  await parseJson(res);
 }

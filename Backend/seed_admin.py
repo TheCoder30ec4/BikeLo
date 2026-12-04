@@ -1,7 +1,8 @@
 import logging
 
 from config import settings
-from DataBase.core import SessionLocal, init_db
+from DataBase.core import SessionLocal
+from migrate import run_migrations
 from tables.users import User
 from utils.security import hash_password
 
@@ -9,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def seed_admin():
-    init_db()
+    run_migrations()
 
     if not settings.ADMIN_EMAIL or not settings.ADMIN_PASSWORD:
         logger.info("Skipping admin seed because ADMIN_EMAIL or ADMIN_PASSWORD is not set")
@@ -17,13 +18,14 @@ def seed_admin():
 
     db = SessionLocal()
     try:
-        admin = db.query(User).filter(User.email == settings.ADMIN_EMAIL).first()
+        admin_email = settings.ADMIN_EMAIL.strip().lower()
+        admin = db.query(User).filter(User.email == admin_email).first()
         if not admin:
             logger.info("Creating admin user for %s", settings.ADMIN_EMAIL)
             hashed_pw = hash_password(settings.ADMIN_PASSWORD)
             new_admin = User(
                 name=settings.ADMIN_NAME,
-                email=settings.ADMIN_EMAIL,
+                email=admin_email,
                 password=hashed_pw,
                 phone=settings.ADMIN_PHONE,
                 role="admin",

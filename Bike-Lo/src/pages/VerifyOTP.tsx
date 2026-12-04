@@ -1,81 +1,72 @@
 import { useState, useRef, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useAuth } from '@/hooks/use-auth';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { verifyOtpApi } from '@/services/authService';
+import { verifyOtpApi, resendOtpApi } from '@/services/authService';
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function VerifyOTP() {
-  const location = useLocation();
   const navigate = useNavigate();
-  const { verify } = useAuth();
+  const [params] = useSearchParams();
+  const email = params.get('email') ?? '';
   const [digits, setDigits] = useState<string[]>(new Array(6).fill(''));
   const inputsRef = useRef<HTMLInputElement[]>([]);
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
-  const [resendTimer, setResendTimer] = useState<number>(60);
+  const [resendTimer, setResendTimer] = useState<number>(RESEND_COOLDOWN_SECONDS);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
 
-  const email = (location.state as any)?.email || '';
+  // The signup just sent a code, so the cooldown starts running on mount.
+  // One interval for the whole cooldown; cleared when it ends or on unmount.
+  const cooldownActive = resendTimer > 0;
+  useEffect(() => {
+    if (!cooldownActive) return;
+    const t = setInterval(() => setResendTimer((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [cooldownActive]);
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const code = digits.join('').trim();
+    const code = digits.join('');
     if (code.length !== 6) {
-      setError('Enter the 6-digit code');
+      setError('Enter the 6-digit code.');
       return;
     }
-    // call remote verify API
-    (async () => {
-      try {
-        setIsVerifying(true);
-        await verifyOtpApi(email, code);
-        await verify(email);
-        const otps2 = JSON.parse(localStorage.getItem('bikelo_otps') || '{}');
-        delete otps2[email];
-        localStorage.setItem('bikelo_otps', JSON.stringify(otps2));
-        setMessage('Verified! Redirecting...');
-        setTimeout(() => navigate('/'), 800);
-      } catch (err: any) {
-        setError(err?.message || 'Verification failed');
-      } finally {
-        setIsVerifying(false);
-      }
-    })();
+    setIsVerifying(true);
+    try {
+      await verifyOtpApi(email, code);
+      toast.success('Email verified. Sign in to continue.');
+      navigate('/login', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not verify the code.');
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
-  const handleResend = () => {
-    const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    const otps = JSON.parse(localStorage.getItem('bikelo_otps') || '{}');
-    otps[email] = { otp: newOtp, expiresAt: Date.now() + 1000 * 60 * 5 };
-    localStorage.setItem('bikelo_otps', JSON.stringify(otps));
-    // In a real app you'd send via SMS/Email. For demo we show message.
-    setMessage(`OTP resent (demo): ${newOtp}`);
-    setTimeout(() => setMessage(''), 8000);
-    // start resend cooldown
-    setResendTimer(60);
+  const handleResend = async () => {
+    setError('');
+    setIsResending(true);
+    try {
+      await resendOtpApi(email);
+      toast.success('We sent you a new code.');
+      setResendTimer(RESEND_COOLDOWN_SECONDS);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not resend the code.');
+    } finally {
+      setIsResending(false);
+    }
   };
-
-  // countdown timer for resend button
-  useEffect(() => {
-    if (resendTimer <= 0) return;
-    const t = setInterval(() => {
-      setResendTimer((s) => {
-        if (s <= 1) {
-          clearInterval(t);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [resendTimer]);
 
   if (!email) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="p-8 bg-card rounded-lg">No email provided. Go back to signup.</div>
+        <div className="p-8 bg-card rounded-lg">
+          No email provided. <Link to="/signup" className="font-bold underline">Go back to sign up</Link>.
+        </div>
       </div>
     );
   }
@@ -83,11 +74,10 @@ export default function VerifyOTP() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-16">
       <motion.div className="w-full max-w-md" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="bg-card border border-border rounded-xl p-8 shadow-lg">
-          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: "'Noto Serif', serif" }}>Verify OTP</h2>
-          <p className="text-sm text-muted-foreground mb-2">Enter the 6-digit code sent to {email}</p>
-          {error && <div className="text-sm text-destructive mb-2">{error}</div>}
-          {message && <div className="text-sm text-emerald-600 mb-2">{message}</div>}
+        <div className="bg-card border border-border rounded-xl p-6 sm:p-8 shadow-sm">
+          <h1 className="text-4xl mb-2" style={{ fontFamily: "var(--font-display)" }}>Verify your email</h1>
+          <p className="text-sm text-ink-muted mb-2">Enter the 6-digit code sent to {email}</p>
+          {error && <div role="alert" className="text-sm text-destructive mb-2">{error}</div>}
           <form onSubmit={handleVerify} className="space-y-4">
             <div className="flex gap-2 justify-center">
               {digits.map((d, i) => (
@@ -98,10 +88,12 @@ export default function VerifyOTP() {
                       inputsRef.current[i] = el;
                     }
                   }}
+                  aria-label={`Digit ${i + 1} of 6`}
+                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
                   inputMode="numeric"
                   pattern="[0-9]*"
                   maxLength={1}
-                  className="w-12 h-12 text-center rounded-md border border-input bg-background px-2 py-2 text-lg focus:outline-none"
+                  className="w-12 h-12 text-center rounded-md border border-input bg-background px-2 py-2 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
                   value={d}
                   onChange={(e) => {
                     const v = e.target.value.replace(/\D/g, '').slice(0, 1);
@@ -137,7 +129,7 @@ export default function VerifyOTP() {
                       for (let j = 0; j < paste.length; j++) next[j] = paste[j];
                       setDigits(next);
                       const focusIndex = Math.min(paste.length, 5);
-                      setTimeout(() => inputsRef.current[focusIndex]?.focus(), 0);
+                      inputsRef.current[focusIndex]?.focus();
                       e.preventDefault();
                     }
                   }}
@@ -145,7 +137,7 @@ export default function VerifyOTP() {
               ))}
             </div>
             <div className="flex gap-3 items-center">
-              <Button type="submit" className="flex-1" style={{ fontFamily: "'Noto Serif', serif" }} disabled={isVerifying}>
+              <Button type="submit" className="flex-1" style={{ fontFamily: "var(--font-display)" }} disabled={isVerifying}>
                 {isVerifying ? 'Verifying...' : 'Verify'}
               </Button>
               <Button
@@ -153,10 +145,10 @@ export default function VerifyOTP() {
                 variant="outline"
                 className="flex-1"
                 onClick={handleResend}
-                disabled={resendTimer > 0}
-                style={{ fontFamily: "'Noto Serif', serif" }}
+                disabled={resendTimer > 0 || isResending}
+                style={{ fontFamily: "var(--font-display)" }}
               >
-                {resendTimer > 0 ? `Resend (${resendTimer}s)` : 'Resend'}
+                {resendTimer > 0 ? `Resend (${resendTimer}s)` : isResending ? 'Sending...' : 'Resend'}
               </Button>
             </div>
           </form>

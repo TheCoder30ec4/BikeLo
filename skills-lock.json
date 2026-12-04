@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "coolify-cli": {
+      "commit": "3b444106371f22c8167a097de6ed6edf5e0ea59b",
+      "computedHash": "7860f52b545d7b5fc0a6cb5a33a735dd84e6a7bf8f8f2086930246635e9dacef",
+      "skillPath": "template/skills/coolify-cli/SKILL.md",
+      "source": "ofelixdev/cc-kit",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

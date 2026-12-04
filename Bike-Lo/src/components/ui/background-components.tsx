@@ -1,73 +1,28 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import { Tiles } from "@/components/ui/tiles";
-import { useTheme } from "@/hooks/use-theme";
 
 interface BackgroundComponentsProps {
   children?: ReactNode;
   className?: string;
 }
 
-export const BackgroundComponents = ({
-  children,
-  className,
-}: BackgroundComponentsProps) => {
-  const { resolvedTheme } = useTheme();
-
-  const tileHoverColor =
-    resolvedTheme === "dark"
-      ? "rgba(247, 147, 30, 0.2)"
-      : "rgba(247, 147, 30, 0.15)";
-
-  const glowColor = resolvedTheme === "dark" ? "oklch(0.55 0.18 260)" : "#FFF991";
-
-  return (
+// Fixed, static CSS backdrop: a faint red-tinted grid plus a soft red glow at the top.
+// Pure CSS gradients, no per-tile DOM nodes. Purpose: gives white pages the brand's red tint.
+export const BackgroundComponents = ({ children, className }: BackgroundComponentsProps) => (
+  <div className={cn("min-h-screen w-full relative", className)}>
     <div
-      className={cn("min-h-screen w-full relative", className)}
-      style={
-        { "--tile-hover": tileHoverColor } as React.CSSProperties
-      }
-    >
-      {/* ── Global Tile Grid Background (fixed, behind everything) ── */}
-      <div
-        className="fixed inset-0 z-0 overflow-hidden pointer-events-none"
-        style={{ opacity: resolvedTheme === "dark" ? 0.4 : 0.5 }}
-      >
-        <Tiles
-          rows={50}
-          cols={20}
-          tileSize="md"
-          className="w-full h-full"
-          tileClassName={cn(
-            "transition-colors duration-500",
-            resolvedTheme === "dark"
-              ? "border-neutral-800/35"
-              : "border-neutral-300/45"
-          )}
-        />
-      </div>
-
-      {/* ── Global Gradient Glow Overlay (fixed, behind everything) ── */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          backgroundImage: `
-            radial-gradient(ellipse at top center, ${glowColor} 0%, transparent 55%),
-            radial-gradient(ellipse at bottom right, ${
-              resolvedTheme === "dark"
-                ? "rgba(147, 51, 234, 0.12)"
-                : "rgba(247, 147, 30, 0.06)"
-            } 0%, transparent 50%)
-          `,
-          opacity: resolvedTheme === "dark" ? 0.45 : 0.7,
-          mixBlendMode: resolvedTheme === "dark" ? "screen" : "multiply",
-        }}
-      />
-
-      {/* Content Layer */}
-      <div className="relative z-10 min-h-screen">
-        {children}
-      </div>
-    </div>
-  );
-};
+      aria-hidden="true"
+      className="fixed inset-0 z-0 pointer-events-none"
+      style={{
+        backgroundImage: `
+          radial-gradient(ellipse 80% 50% at 50% 0%, rgb(225 6 0 / 0.10) 0%, transparent 70%),
+          radial-gradient(ellipse 50% 40% at 100% 100%, rgb(225 6 0 / 0.05) 0%, transparent 70%),
+          linear-gradient(to right, rgb(225 6 0 / 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(225 6 0 / 0.06) 1px, transparent 1px)
+        `,
+        backgroundSize: "auto, auto, 56px 56px, 56px 56px",
+      }}
+    />
+    <div className="relative z-10 min-h-screen">{children}</div>
+  </div>
+);

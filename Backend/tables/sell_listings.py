@@ -19,4 +19,4 @@ class SellListing(Base):
     finance_hypothecation = Column(Boolean, nullable=False)
     original_rc_available = Column(Boolean, nullable=False)
 
-    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

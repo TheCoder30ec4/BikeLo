@@ -1,0 +1,7 @@
+2TruePrice
+
+Hi $name,
+
+We received your enquiry about $bike. Our team will contact you on $phone soon.
+
+Your message: $message

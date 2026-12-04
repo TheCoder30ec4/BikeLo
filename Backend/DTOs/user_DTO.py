@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 
 class UserResponseDTO(BaseModel):
@@ -16,9 +16,27 @@ class UserResponseDTO(BaseModel):
         from_attributes = True
 
 
-class UserUpdateDTO(BaseModel):
+class _NoNullPatch(BaseModel):
+    """Partial update: omitted = unchanged, explicit null = 422 (columns are NOT NULL)."""
+    model_config = ConfigDict(extra="forbid")
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _no_null(cls, v):
+        if v is None:
+            raise ValueError("null is not allowed")
+        return v
+
+
+class UserUpdateDTO(_NoNullPatch):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     phone: Optional[str] = Field(None, min_length=7, max_length=20)
+
+    @model_validator(mode="after")
+    def _not_empty(self):
+        if not self.model_fields_set:
+            raise ValueError("at least one field is required")
+        return self
 
 
 class UserCreateDTO(BaseModel):
@@ -30,7 +48,7 @@ class UserCreateDTO(BaseModel):
     status: Optional[Literal["active", "inactive"]] = "active"
 
 
-class AdminUserUpdateDTO(BaseModel):
+class AdminUserUpdateDTO(_NoNullPatch):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     phone: Optional[str] = Field(None, min_length=7, max_length=20)
     role: Optional[Literal["user", "admin"]] = None

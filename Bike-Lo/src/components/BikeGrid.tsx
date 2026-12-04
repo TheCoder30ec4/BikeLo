@@ -6,13 +6,15 @@ interface BikeGridProps {
   bikes: Bike[];
   wishlistedBikes: Set<string>;
   onWishlistToggle: (bikeId: string) => void;
-  onBikeClick?: (bikeId: string) => void;
+  /** Heading level: the Buy page owns the h1; Bikes already has its own. */
+  headingAs?: "h1" | "h2";
 }
 
 type SortOption = "newest" | "price-asc" | "price-desc";
 
-export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, onBikeClick }: BikeGridProps) {
+export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, headingAs = "h1" }: BikeGridProps) {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const Heading = headingAs;
 
   const sortedBikes = useMemo(() => {
     const copy = [...bikes];
@@ -23,60 +25,49 @@ export default function BikeGrid({ bikes, wishlistedBikes, onWishlistToggle, onB
 
   return (
     <div className="space-y-8">
-      {/* Catalog Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 dark:border-neutral-800 pb-6">
-        <div>
-          <h1
-            className="text-4xl sm:text-5xl font-black italic tracking-tighter uppercase text-black dark:text-white leading-none"
-            style={{ fontFamily: "'Noto Serif', serif" }}
-          >
-            Catalog
-          </h1>
-          <p className="text-neutral-400 mt-1.5 text-[10px] tracking-[0.2em] uppercase font-semibold">
+      <div className="flex flex-col justify-between gap-4 border-b border-line pb-6 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <Heading className="text-5xl leading-none text-brand-ink sm:text-6xl">Catalog</Heading>
+          <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
             {bikes.length > 0
-              ? `Showing ${sortedBikes.length} certified machine${sortedBikes.length !== 1 ? "s" : ""}`
+              ? `Showing ${sortedBikes.length} inspected bike${sortedBikes.length !== 1 ? "s" : ""}`
               : "No bikes found"}
           </p>
         </div>
         {bikes.length > 0 && (
           <div className="flex items-center gap-3">
-            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-neutral-500">Sort By</span>
+            <label htmlFor="sort-bikes" className="text-sm font-semibold text-ink-muted">
+              Sort by
+            </label>
             <select
+              id="sort-bikes"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-transparent border border-neutral-200 dark:border-neutral-700 rounded-lg text-sm font-bold text-[#f7931e] focus:ring-0 focus:border-[#f7931e]/50 cursor-pointer px-3 py-1.5 outline-none"
+              className="h-11 cursor-pointer rounded-lg border border-line bg-white px-3 text-sm font-bold text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red"
             >
-              <option value="newest">Newest First</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="price-asc">Price: Low to High</option>
+              <option value="newest">Newest first</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="price-asc">Price: low to high</option>
             </select>
           </div>
         )}
       </div>
 
-      {/* Grid or Empty State */}
       {sortedBikes.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 className="text-lg font-bold text-black dark:text-white mb-1" style={{ fontFamily: "'Noto Serif', serif" }}>
-            No bikes found
-          </h3>
-          <p className="text-sm text-neutral-400">Try adjusting your filters to see more results.</p>
+          <h3 className="mb-1 text-3xl text-brand-ink">No bikes match</h3>
+          <p className="max-w-sm text-sm text-ink-muted">
+            Nothing fits these filters. Widen the price range or clear the brand filters to see more bikes.
+          </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {sortedBikes.map((bike) => (
             <BikeCard
               key={bike.id}
               bike={bike}
               isWishlisted={wishlistedBikes.has(bike.id)}
               onWishlistToggle={onWishlistToggle}
-              onClick={() => onBikeClick && onBikeClick(bike.id)}
             />
           ))}
         </div>

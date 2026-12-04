@@ -51,16 +51,9 @@ Base = declarative_base()
 
 
 def init_db() -> None:
-    """
-    Import all table modules and create tables in the configured database.
+    """Import all table modules so they register with Base.metadata. Schema is owned by Alembic (migrate.py)."""
+    from tables import bikes, otp_codes, refresh_tokens, sell_bikes, sell_listings, spare_parts, users  # noqa: F401
 
-    Call this once on startup (see FastAPI app lifespan in main.py).
-    """
-
-    # Import models so they are registered with SQLAlchemy's metadata
-    from tables import bikes, refresh_tokens, sell_bikes, sell_listings, users, spare_parts  # noqa: F401
-
-    Base.metadata.create_all(bind=engine)
 
 def get_db():
     db = SessionLocal()

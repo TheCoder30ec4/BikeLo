@@ -1,164 +1,136 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useTheme } from "@/hooks/use-theme";
+import Reveal from "@/components/landing/Reveal";
+import { getBikes, mapBikeResponseToBike } from "@/services/bikeService";
+import type { Bike } from "@/types/bike";
 
-interface Bike {
-  id: number;
-  name: string;
-  price: string;
-  emi: string;
-  image: string;
-}
+const SHOWN = 3;
 
-const popularBikes: Bike[] = [
-  {
-    id: 1,
-    name: "Bajaj Pulsar NS 390",
-    price: "1,10,000",
-    emi: "2,390/mo",
-    image: "https://imgd.aeplcdn.com/664x374/n/cw/ec/124013/pulsar-ns400z-right-front-three-quarter.jpeg?isig=0&q=80",
-  },
-  {
-    id: 2,
-    name: "Royal Enfield Classic 350",
-    price: "1,30,000",
-    emi: "3,390/mo",
-    image: "https://imgd.aeplcdn.com/664x374/n/cw/ec/155143/classic-350-right-front-three-quarter-2.jpeg?isig=0&q=80",
-  },
-  {
-    id: 3,
-    name: "KTM Duke 390",
-    price: "1,90,000",
-    emi: "3,990/mo",
-    image: "https://imgd.aeplcdn.com/664x374/n/cw/ec/124663/390-duke-right-front-three-quarter.jpeg?isig=0&q=80",
-  },
-];
+type State =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; bikes: Bike[] };
 
 export default function PopularBikes() {
-  const [wishlist, setWishlist] = useState<number[]>([]);
-  const { resolvedTheme } = useTheme();
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
-  const toggleWishlist = (id: number) => {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getBikes(ctrl.signal)
+      .then((rows) => setState({ status: "ready", bikes: rows.slice(0, SHOWN).map(mapBikeResponseToBike) }))
+      .catch((e) => {
+        if (!ctrl.signal.aborted) {
+          console.error("PopularBikes: failed to load /bikes/", e);
+          setState({ status: "error" });
+        }
+      });
+    return () => ctrl.abort();
+  }, [attempt]);
+
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  }, []);
 
   return (
-    <section className="popular-bikes py-10 sm:py-12 lg:py-16 px-4 sm:px-6 lg:px-8 bg-transparent">
-      <div className="container mx-auto max-w-6xl">
-        {/* Section Title */}
-        <h2
-          className="text-2xl sm:text-3xl lg:text-4xl font-bold text-black dark:text-white text-center mb-8 lg:mb-10"
-          style={{ fontFamily: "'Noto Serif', serif" }}
-        >
-          See What's Popular
-        </h2>
-
-        {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-          {popularBikes.map((bike, index) => (
-            <div
-              key={bike.id}
-              className="bike-card dark:bg-gray-900/50 border border-gray-300 dark:border-gray-700 rounded-lg shadow-none hover:shadow-md hover:border-[#f7931e] transition-all duration-300 hover:-translate-y-1 overflow-hidden"
-              style={{ 
-                animationDelay: `${index * 0.1}s`,
-                backgroundColor: resolvedTheme === 'light' ? '#FFFFFF' : undefined
-              }}
-            >
-              {/* Image Container */}
-              <div className="relative bg-transparent p-3 sm:p-4">
-                {/* Wishlist Heart Icon */}
-                <button
-                  onClick={() => toggleWishlist(bike.id)}
-                  className="absolute top-3 right-3 z-10 p-1.5 rounded-full border border-gray-300 dark:border-gray-600 bg-transparent dark:bg-gray-800 hover:border-[#f7931e] transition-colors duration-200"
-                  aria-label={
-                    wishlist.includes(bike.id)
-                      ? "Remove from wishlist"
-                      : "Add to wishlist"
-                  }
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill={wishlist.includes(bike.id) ? "#f7931e" : "none"}
-                    stroke={wishlist.includes(bike.id) ? "#f7931e" : "#9ca3af"}
-                    strokeWidth="2"
-                    className="w-4 h-4 sm:w-5 sm:h-5 transition-colors duration-200"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"
-                    />
-                  </svg>
-                </button>
-
-                {/* Bike Image */}
-                <img
-                  src={bike.image}
-                  alt={bike.name}
-                  className="w-full h-32 sm:h-36 lg:h-40 object-contain"
-                  loading="lazy"
-                />
-              </div>
-
-              {/* Card Content */}
-              <div className="p-3 sm:p-4">
-                {/* Bike Name */}
-                <h3
-                  className="text-sm sm:text-base font-medium text-gray-800 dark:text-gray-200 mb-1"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
-                >
-                  {bike.name}
-                </h3>
-
-                {/* Price */}
-                <p
-                  className="text-lg sm:text-xl font-bold text-black dark:text-white mb-0.5"
-                  style={{ fontFamily: "'Noto Serif', serif" }}
-                >
-                  {bike.price}
-                </p>
-
-                {/* EMI */}
-                <p className="text-xs sm:text-sm text-[#f7931e] font-medium">
-                  EMI from {bike.emi}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* CTA Button */}
-        <div className="mt-8 lg:mt-10 text-center">
-          <Link to="/bikes">
-            <Button
-              className="bg-[#f7931e] hover:bg-[#e6851a] text-white font-semibold px-6 py-3 text-sm sm:text-base rounded-lg hover:scale-105 transition-transform duration-300"
-              style={{ fontFamily: "'Noto Serif', serif" }}
-            >
-              Browse All Bikes
-            </Button>
+    <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-6xl">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-4xl text-brand-ink sm:text-5xl lg:text-6xl">Fresh on the lot</h2>
+          <Link
+            to="/bikes"
+            className="text-base font-bold text-brand-ink underline decoration-brand-red decoration-2 underline-offset-4 hover:text-brand-red-deep"
+          >
+            See every listing
           </Link>
+        </Reveal>
+
+        <div className="mt-10" aria-live="polite" aria-busy={state.status === "loading"}>
+          {state.status === "loading" && (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading bikes">
+              {Array.from({ length: SHOWN }, (_, i) => (
+                <li key={i} className="animate-pulse overflow-hidden rounded-xl border border-line bg-surface">
+                  <div className="aspect-[4/3] bg-surface-2" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-5 w-3/4 rounded bg-surface-2" />
+                    <div className="h-5 w-1/3 rounded bg-surface-2" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {state.status === "error" && (
+            <div role="alert" className="rounded-xl border border-line bg-surface p-8">
+              <p className="text-lg text-brand-ink">We could not load the bikes just now.</p>
+              <button
+                type="button"
+                onClick={retry}
+                className="mt-4 min-h-11 cursor-pointer rounded-md bg-brand-red px-6 py-2 text-base font-bold text-white transition-colors hover:bg-brand-red-deep"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {state.status === "ready" && state.bikes.length === 0 && (
+            <div className="rounded-xl border border-line bg-surface p-8">
+              <p className="text-lg text-brand-ink">No bikes are listed right now.</p>
+              <p className="mt-1 text-base text-(--ink-muted)">New stock appears here as soon as it is inspected.</p>
+              <Link
+                to="/sell"
+                className="mt-4 inline-block text-base font-bold text-brand-ink underline decoration-brand-red decoration-2 underline-offset-4"
+              >
+                Sell your bike
+              </Link>
+            </div>
+          )}
+
+          {state.status === "ready" && state.bikes.length > 0 && (
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {state.bikes.map((bike, i) => (
+                <li key={bike.id}>
+                  <Reveal delay={i * 0.08}>
+                    <Link
+                      to={`/buy/${bike.id}`}
+                      className="group block overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-brand-red"
+                    >
+                      <div className="aspect-[4/3] overflow-hidden bg-surface-2">
+                        {bike.imageUrl ? (
+                          <img
+                            src={bike.imageUrl}
+                            alt={`${bike.year} ${bike.brand} ${bike.model}`}
+                            width={640}
+                            height={480}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-base text-(--ink-muted)">
+                            No photo yet
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-5">
+                        <h3 className="text-2xl text-brand-ink">
+                          {bike.brand} {bike.model}
+                        </h3>
+                        <p className="mt-1 text-base text-(--ink-muted)">
+                          {bike.year}, {bike.kmsDriven.toLocaleString("en-IN")} km
+                        </p>
+                        <p className="mt-3 font-display text-3xl font-extrabold italic text-brand-ink">
+                          ₹ {bike.price.toFixed(2)} L
+                        </p>
+                      </div>
+                    </Link>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
-
-      <style>{`
-        .bike-card {
-          opacity: 0;
-          transform: translateY(20px);
-          animation: cardFadeIn 0.6s ease-out forwards;
-        }
-
-        @keyframes cardFadeIn {
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </section>
   );
 }
-

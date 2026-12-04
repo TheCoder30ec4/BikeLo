@@ -44,3 +44,7 @@ class RefreshTokenRepository:
         )
         if commit:
             self.db.commit()
+
+    def get_for_update(self, jti: str) -> RefreshToken | None:
+        """Row-locked fetch (revoked or not) so concurrent rotations serialize."""
+        return self.db.query(RefreshToken).filter(RefreshToken.jti == jti).with_for_update().first()
