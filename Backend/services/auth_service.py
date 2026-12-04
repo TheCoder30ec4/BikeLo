@@ -45,6 +45,9 @@ class AuthService:
 
     def _send_otp_webhook(self, email: str) -> bool:
         payload = {"email": email}
+        if not settings.SEND_OTP_WEBHOOK_URL:
+            logger.error("SEND_OTP_WEBHOOK_URL is not configured; OTP not sent")
+            return False
         try:
             res = requests.post(
                 settings.SEND_OTP_WEBHOOK_URL, json=payload, headers=self._webhook_headers(), timeout=5
@@ -76,6 +79,9 @@ class AuthService:
         are not separated here (same send/verify workflow). Add one when n8n supports it.
         """
         payload = {"email": email, "verify-otp": otp}
+        if not settings.VERIFY_OTP_WEBHOOK_URL:
+            logger.error("VERIFY_OTP_WEBHOOK_URL is not configured; OTP not verified")
+            return None
         try:
             res = requests.post(
                 settings.VERIFY_OTP_WEBHOOK_URL, json=payload, headers=self._webhook_headers(), timeout=5

@@ -339,3 +339,22 @@ def test_otp_field_alias_both_endpoints(client, make_user, n8n, key):
     assert client.post("/auth/verify-otp", json={"email": u.email, key: "123456"}).status_code == 200
     r = client.post("/auth/reset-password", json={"email": u.email, key: "123456", "new_password": "Newpassw0rd!"})
     assert r.status_code == 200
+
+
+# empty webhook URLs behave like an outage and never call requests
+def test_empty_webhook_urls_act_as_outage(client, make_user, n8n, monkeypatch):
+    import services.auth_service as svc
+
+    monkeypatch.setattr(svc.settings, "SEND_OTP_WEBHOOK_URL", "")
+    monkeypatch.setattr(svc.settings, "VERIFY_OTP_WEBHOOK_URL", "")
+    u = make_user(verified=False)
+    r = client.post(
+        "/auth/signup", json={"name": "A", "email": "e@example.com", "password": PW, "phone": "9000000001"}
+    )
+    assert r.status_code == 201 and "resend" in r.json()["message"].lower()
+    assert client.post("/auth/forgot-password", json={"email": u.email}).status_code == 200
+    assert client.post("/auth/resend-otp", json={"email": u.email}).status_code == 202
+    assert client.post("/auth/verify-otp", json={"email": u.email, **OTP}).status_code == 502
+    r = client.post("/auth/reset-password", json={"email": u.email, **OTP, "new_password": "Newpassw0rd!"})
+    assert r.status_code == 400
+    assert n8n.calls == []
