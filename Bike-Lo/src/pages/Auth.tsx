@@ -186,7 +186,7 @@ export default function Auth() {
                   >
                     <img
                       src={logoLight}
-                      alt="Bike-Lo"
+                      alt="2TruePrice"
                       className="h-25 w-auto object-contain brightness-0 invert"
                     />
                   </Link>
