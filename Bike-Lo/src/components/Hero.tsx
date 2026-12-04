@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from 'motion/react';
 import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
 import mock3 from "@/assets/Hero-Image.webp";
