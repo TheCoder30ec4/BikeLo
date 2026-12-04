@@ -30,7 +30,7 @@ async def validate_image_uploads(
         if not file.filename:
             continue
         ext = Path(file.filename).suffix.lower()
-        if ext not in ALLOWED_EXTENSIONS:
+        if ext not in ALLOWED_IMAGE_EXTENSIONS:
             raise HTTPException(status_code=422, detail=f"Unsupported image format for {file.filename}")
         content = await _read_and_reset(file)
         if len(content) > MAX_FILE_SIZE:

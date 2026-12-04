@@ -9,3 +9,8 @@ uploads/
 nginx/cert.pem
 nginx/key.pem
 *.pem
+
+# orchestration run state (local only)
+.claude/orchestrator/
+.claude/agents/orch-*
+.DS_Store
