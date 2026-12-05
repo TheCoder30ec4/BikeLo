@@ -77,3 +77,19 @@ export async function updateUserRoleApi(userId: number, payload: UpdateRoleReque
   });
   return parseJson<UserResponse>(res);
 }
+
+/** Admin: block (`inactive`) or restore (`active`) a user's access. Inactive users cannot log in and their sessions are revoked. */
+export async function setUserStatusApi(userId: number, status: "active" | "inactive"): Promise<UserResponse> {
+  const res = await fetchWithAuth(`/users/${userId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  return parseJson<UserResponse>(res);
+}
+
+/** Admin: permanently delete a user, including their sell submissions. */
+export async function deleteUserApi(userId: number): Promise<MessageResponse> {
+  const res = await fetchWithAuth(`/users/${userId}`, { method: "DELETE" });
+  return parseJson<MessageResponse>(res);
+}
