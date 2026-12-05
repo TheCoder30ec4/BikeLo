@@ -34,7 +34,7 @@ test('landing section order', async ({ page }) => {
 test('footer office card', async ({ page }) => {
   await page.goto('/')
   const footer = page.getByRole('contentinfo')
-  await expect(footer.getByRole('link', { name: 'sales@2rueprice.com' })).toHaveAttribute('href', 'mailto:sales@2rueprice.com')
-  await expect(footer.getByRole('link', { name: '+91 9177877996' })).toHaveAttribute('href', 'tel:+919177877996')
+  await expect(footer.getByRole('link', { name: 'sales@2rueprice.com' }).first()).toHaveAttribute('href', 'mailto:sales@2rueprice.com')
+  await expect(footer.getByRole('link', { name: '+91 9177877996' }).first()).toHaveAttribute('href', 'tel:+919177877996')
   await expect(footer.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute('target', '_blank')
 })

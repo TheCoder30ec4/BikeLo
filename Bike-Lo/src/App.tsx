@@ -26,6 +26,9 @@ const AdminAddPart = lazy(() => import('@/pages/AdminAddPart'))
 const PartDetails = lazy(() => import('@/pages/PartDetails'))
 const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
 const BikeDetails = lazy(() => import('@/pages/BikeDetails'))
+const Privacy = lazy(() => import('@/pages/Privacy'))
+const Terms = lazy(() => import('@/pages/Terms'))
+const AccountDeletion = lazy(() => import('@/pages/AccountDeletion'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 
 const BRAND = '2TruePrice'
@@ -41,6 +44,9 @@ const TITLES: Record<string, string> = {
   '/service': `Bike service | ${BRAND}`,
   '/parts': `Spare parts | ${BRAND}`,
   '/about': `About us | ${BRAND}`,
+  '/privacy': `Privacy policy | ${BRAND}`,
+  '/terms': `Terms & conditions | ${BRAND}`,
+  '/account-deletion': `Account deletion | ${BRAND}`,
   '/admin': `Admin | ${BRAND}`,
   '/admin/add-bike': `Add bike | Admin | ${BRAND}`,
   '/admin/add-part': `Add part | Admin | ${BRAND}`,
@@ -71,6 +77,24 @@ function App() {
     document.title = titleFor(location.pathname)
   }, [location.pathname])
 
+  // Footer links land mid-page or on a lazy route: top on plain navigation, else wait for the #anchor to mount.
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (!id) {
+      window.scrollTo(0, 0)
+      return
+    }
+    let tries = 0
+    const t = window.setInterval(() => {
+      const el = document.getElementById(id)
+      if (el || ++tries > 30) {
+        window.clearInterval(t)
+        el?.scrollIntoView()
+      }
+    }, 100)
+    return () => window.clearInterval(t)
+  }, [location.pathname, location.hash])
+
   return (
     <ThemeProvider>
       <AuthProvider>
@@ -97,6 +121,9 @@ function App() {
                   <Route path="/service" element={<Service />} />
                   <Route path="/parts" element={<Parts />} />
                   <Route path="/about" element={<About />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/account-deletion" element={<AccountDeletion />} />
                   <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
                   <Route path="/admin/add-bike" element={<RequireAdmin><AdminAddBike /></RequireAdmin>} />
                   <Route path="/admin/add-part" element={<RequireAdmin><AdminAddPart /></RequireAdmin>} />
