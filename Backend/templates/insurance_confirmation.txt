@@ -1,0 +1,12 @@
+2TruePrice
+
+Hi $name,
+
+Thanks for your request. Our team will send you an insurance quote soon.
+
+Your vehicle
+$details
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

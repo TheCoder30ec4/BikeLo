@@ -2142,7 +2142,8 @@
         "tags": [
           "sell-bikes"
         ],
-        "summary": "Submit a bike to sell (with documents)",
+        "summary": "Insurance quote request",
+        "description": "Insurance quote request (GET INSURED form). New vehicle: ex_showroom + invoice. Used vehicle: registration_no + rc_card. Emails the company inbox (document attached) and confirms to the user.",
         "operationId": "createSellBike",
         "security": [
           {

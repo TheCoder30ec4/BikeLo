@@ -2,7 +2,7 @@
 
 Hi $name,
 
-Thanks for submitting your bike. Our team will review it and contact you soon.
+Thanks for submitting your listing. Our team will review it and contact you soon.
 
 $details
 
