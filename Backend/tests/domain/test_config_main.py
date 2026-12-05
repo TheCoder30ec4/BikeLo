@@ -116,3 +116,16 @@ def test_migrate_exits_nonzero_on_db_timeout():
 
 def test_lifespan_does_not_create_schema():
     assert "init_db" not in (BACKEND / "main.py").read_text()
+
+
+def test_docs_hidden_in_deployment():
+    e = dict(os.environ, DEPLOYMENT="true", COMPANY_LEAD_INBOX="leads@example.com",
+             MAIL_BACKEND="console", MAIL_ALLOW_CONSOLE="true")
+    code = "from main import app; print(app.docs_url, app.redoc_url, app.openapi_url)"
+    r = subprocess.run([sys.executable, "-c", code], cwd=BACKEND, env=e, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == ["None", "None", "None"]
+
+
+def test_docs_served_outside_deployment(client):
+    assert client.get("/openapi.json").status_code == 200

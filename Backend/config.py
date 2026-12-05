@@ -43,6 +43,8 @@ class Settings(BaseModel):
     SMTP_TIMEOUT: int = int(os.getenv("SMTP_TIMEOUT", "10"))
     COMPANY_LEAD_INBOX: str = os.getenv("COMPANY_LEAD_INBOX", "")
     DEPLOYMENT: bool = _env_bool("DEPLOYMENT")
+    # Only when the sole public path is a Cloudflare Tunnel (prod): Cloudflare overwrites this header.
+    TRUST_CF_CONNECTING_IP: bool = _env_bool("TRUST_CF_CONNECTING_IP")
     CORS_ORIGINS: list[str] = _split_csv(os.getenv("CORS_ORIGINS") or _DEFAULT_CORS)
     ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "")
     ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "")
