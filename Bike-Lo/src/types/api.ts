@@ -64,7 +64,7 @@ export interface BikeImageResponse {
 }
 
 export interface BikeResponse {
-  id: number;
+  id: string;
   make: string;
   model_name: string;
   year: number;
@@ -134,7 +134,7 @@ export interface SellListingResponse {
 
 // ----- Leads -----
 export interface LeadCaptureRequest {
-  bike_id: number;
+  bike_id: string;
   name: string;
   phone: string;
   message?: string | null;
