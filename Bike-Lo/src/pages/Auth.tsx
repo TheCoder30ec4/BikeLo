@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { useAuth } from '@/hooks/use-auth';
+import { resendOtpApi } from '@/services/authService';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -53,7 +54,13 @@ export default function Auth() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Could not sign in.';
       if (/not verified/i.test(msg)) {
-        toast.info('Verify your email to continue. We sent a code to your inbox.');
+        // Signup codes expire, so send a fresh one before asking for it.
+        try {
+          await resendOtpApi(email);
+          toast.info('Verify your email to continue. We sent a code to your inbox.');
+        } catch {
+          toast.error('Your email is not verified yet. Use "Resend code" on the next screen.');
+        }
         navigate(`/verify-otp?email=${encodeURIComponent(email)}`);
         return;
       }
