@@ -18,6 +18,7 @@ const navLinks = [
   { to: "/buy", label: "Buy" },
   { to: "/sell", label: "Sell" },
   { to: "/parts", label: "Spare Parts" },
+  { to: "/insurance", label: "Insurance" },
   { to: "/about", label: "About Us" },
 ];
 
