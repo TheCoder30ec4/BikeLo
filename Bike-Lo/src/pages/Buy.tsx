@@ -4,7 +4,7 @@ import BenefitsSection from "@/components/BenefitsSection";
 import { useCatalog } from "@/hooks/use-catalog";
 
 export default function Buy() {
-  const { filterProps, filteredBikes, wishlistedBikes, handleWishlistToggle } = useCatalog();
+  const { filterProps, gridProps, wishlistedBikes, handleWishlistToggle } = useCatalog();
 
   return (
     <div className="min-h-screen pt-16">
@@ -13,7 +13,7 @@ export default function Buy() {
         <FilterSidebar {...filterProps} />
         <div className="min-w-0 flex-1">
           <BikeGrid
-            bikes={filteredBikes}
+            {...gridProps}
             wishlistedBikes={wishlistedBikes}
             onWishlistToggle={handleWishlistToggle}
           />
