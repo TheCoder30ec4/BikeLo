@@ -22,6 +22,8 @@ const Profile = lazy(() => import('@/pages/Profile'))
 const VerifyOTP = lazy(() => import('@/pages/VerifyOTP'))
 const Admin = lazy(() => import('@/pages/Admin'))
 const AdminAddBike = lazy(() => import('@/pages/AdminAddBike'))
+const AdminAddPart = lazy(() => import('@/pages/AdminAddPart'))
+const PartDetails = lazy(() => import('@/pages/PartDetails'))
 const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
 const BikeDetails = lazy(() => import('@/pages/BikeDetails'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
@@ -41,12 +43,14 @@ const TITLES: Record<string, string> = {
   '/about': `About us | ${BRAND}`,
   '/admin': `Admin | ${BRAND}`,
   '/admin/add-bike': `Add bike | Admin | ${BRAND}`,
+  '/admin/add-part': `Add part | Admin | ${BRAND}`,
   '/admin/users': `Users | Admin | ${BRAND}`,
 }
 
 function titleFor(pathname: string) {
   if (TITLES[pathname]) return TITLES[pathname]
   if (pathname.startsWith('/buy/')) return `Bike details | ${BRAND}`
+  if (pathname.startsWith('/parts/')) return `Part details | ${BRAND}`
   return `Page not found | ${BRAND}`
 }
 
@@ -95,8 +99,10 @@ function App() {
                   <Route path="/about" element={<About />} />
                   <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
                   <Route path="/admin/add-bike" element={<RequireAdmin><AdminAddBike /></RequireAdmin>} />
+                  <Route path="/admin/add-part" element={<RequireAdmin><AdminAddPart /></RequireAdmin>} />
                   <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
                   <Route path="/buy/:id" element={<BikeDetails />} />
+                  <Route path="/parts/:id" element={<PartDetails />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
