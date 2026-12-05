@@ -1521,6 +1521,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         },
         "description": "NEW, PUBLIC. 404 'Bike not found'.",
@@ -1530,10 +1533,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "format": "uuid"
             },
-            "description": "Bike id"
+            "description": "Bike public id (uuid)"
           }
         ],
         "x-rate-limit": {
@@ -1614,10 +1617,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "format": "uuid"
             },
-            "description": "Bike id"
+            "description": "Bike public id (uuid)"
           }
         ]
       },
@@ -1666,6 +1669,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         },
         "description": "DB row deleted and committed first, then files removed (best effort).",
@@ -1675,10 +1681,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "format": "uuid"
             },
-            "description": "Bike id"
+            "description": "Bike public id (uuid)"
           }
         ]
       }
@@ -1813,6 +1819,67 @@
       }
     },
     "/spare-parts/{part_id}": {
+      "get": {
+        "tags": [
+          "spare-parts"
+        ],
+        "summary": "Public spare part detail",
+        "operationId": "getSparePart",
+        "security": [],
+        "x-auth": "public",
+        "description": "PUBLIC. 404 'Spare part not found'.",
+        "parameters": [
+          {
+            "name": "part_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Spare part public id (uuid)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Spare part",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SparePartResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-rate-limit": {
+          "limit": "120/minute",
+          "key": "client-ip"
+        }
+      },
       "put": {
         "tags": [
           "spare-parts"
@@ -1916,10 +1983,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "format": "uuid"
             },
-            "description": "Spare part id"
+            "description": "Spare part public id (uuid)"
           }
         ]
       },
@@ -1968,6 +2035,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
           }
         },
         "parameters": [
@@ -1976,10 +2046,10 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "minimum": 1
+              "type": "string",
+              "format": "uuid"
             },
-            "description": "Spare part id"
+            "description": "Spare part public id (uuid)"
           }
         ]
       }
@@ -2604,6 +2674,219 @@
           }
         ]
       }
+    },
+    "/bikes/{bike_id}/images": {
+      "post": {
+        "tags": [
+          "bikes"
+        ],
+        "summary": "Add bike images (multipart)",
+        "operationId": "addBikeImages",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "description": "Append image_1..image_n (magic-byte and size checked like create). Total after adding must be <= 6, else 400 'A bike can have at most 6 images'. Ads keep exactly one image (400). Returns the updated bike.",
+        "parameters": [
+          {
+            "name": "bike_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Bike public id (uuid)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "patternProperties": {
+                  "^image_[0-9]+$": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated bike",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BikeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Would exceed 6 images, or bike is an ad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (inactive, unverified, not admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bike not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Upload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported upload type (magic-byte check)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/bikes/{bike_id}/images/{image_id}": {
+      "delete": {
+        "tags": [
+          "bikes"
+        ],
+        "summary": "Delete one bike image",
+        "operationId": "deleteBikeImage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "description": "404 if the image is not this bike's. 400 if it is the last image (a bike keeps at least one). File is removed after the DB commit. Returns the updated bike.",
+        "parameters": [
+          {
+            "name": "bike_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Bike public id (uuid)"
+          },
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Image id (int, scoped to the bike)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated bike",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BikeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Last remaining image",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (inactive, unverified, not admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Bike or image not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3202,7 +3485,9 @@
         ],
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "string",
+            "format": "uuid",
+            "description": "Public id (uuid); the integer primary key is never exposed"
           },
           "make": {
             "type": "string"
@@ -3448,7 +3733,9 @@
         ],
         "properties": {
           "id": {
-            "type": "integer"
+            "type": "string",
+            "format": "uuid",
+            "description": "Public id (uuid); the integer primary key is never exposed"
           },
           "name": {
             "type": "string"

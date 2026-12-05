@@ -1,5 +1,9 @@
+import uuid
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile as FormFile
 
 from DataBase.core import get_db
 from DTOs.bike_DTO import BikeResponse, UpdateBikeRequest
@@ -24,7 +28,7 @@ def list_bikes(
 @limiter.limit("120/minute")
 def get_bike(
     request: Request,
-    bike_id: int,
+    bike_id: uuid.UUID,
     db: Session = Depends(get_db),
 ) -> BikeResponse:
     """Public: one bike, 404 if missing."""
@@ -95,7 +99,7 @@ def create_bike_with_images(
 
 @router.put("/{bike_id}", response_model=BikeResponse)
 def update_bike(
-    bike_id: int,
+    bike_id: uuid.UUID,
     data: UpdateBikeRequest,
     _: RequireAdmin,
     db: Session = Depends(get_db),
@@ -107,10 +111,34 @@ def update_bike(
 
 @router.delete("/{bike_id}", status_code=204)
 def delete_bike(
-    bike_id: int,
+    bike_id: uuid.UUID,
     _: RequireAdmin,
     db: Session = Depends(get_db),
 ) -> None:
     """Delete a bike and its uploaded images. Accessible by users and admins."""
     service = BikeService(db)
     service.delete_bike(bike_id)
+
+
+@router.post("/{bike_id}/images", response_model=BikeResponse)
+async def add_bike_images(
+    bike_id: uuid.UUID,
+    request: Request,
+    _: RequireAdmin,
+    db: Session = Depends(get_db),
+) -> BikeResponse:
+    """Append images (multipart image_1..image_n); total is capped at 6. Admin only."""
+    form = await request.form()
+    files = [v for k, v in form.multi_items() if k.startswith("image_") and isinstance(v, FormFile) and v.filename]
+    return await run_in_threadpool(BikeService(db).add_images, bike_id, files)
+
+
+@router.delete("/{bike_id}/images/{image_id}", response_model=BikeResponse)
+def delete_bike_image(
+    bike_id: uuid.UUID,
+    image_id: int,
+    _: RequireAdmin,
+    db: Session = Depends(get_db),
+) -> BikeResponse:
+    """Remove one image; a bike must keep at least one. Admin only."""
+    return BikeService(db).delete_image(bike_id, image_id)

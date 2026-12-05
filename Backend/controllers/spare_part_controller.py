@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy.orm import Session
 from DataBase.core import get_db
@@ -17,6 +19,16 @@ def list_spare_parts(
     """Public spare-parts catalog."""
     service = SparePartService(db)
     return service.list_parts()
+
+@router.get("/{part_id}", response_model=SparePartResponse)
+@limiter.limit("120/minute")
+def get_spare_part(
+    request: Request,
+    part_id: uuid.UUID,
+    db: Session = Depends(get_db),
+) -> SparePartResponse:
+    """Public: one spare part, 404 if missing."""
+    return SparePartService(db).get_part(part_id)
 
 @router.post("/", response_model=SparePartResponse)
 def create_spare_part(
@@ -53,7 +65,7 @@ def create_spare_part(
 
 @router.put("/{part_id}", response_model=SparePartResponse)
 def update_spare_part(
-    part_id: int,
+    part_id: uuid.UUID,
     _: RequireAdmin,
     db: Session = Depends(get_db),
     name: str = Form(None),
@@ -87,7 +99,7 @@ def update_spare_part(
 
 @router.delete("/{part_id}", status_code=204)
 def delete_spare_part(
-    part_id: int,
+    part_id: uuid.UUID,
     _: RequireAdmin,
     db: Session = Depends(get_db),
 ) -> None:

@@ -1,3 +1,4 @@
+import uuid
 from pathlib import Path
 
 import pytest
@@ -16,8 +17,27 @@ def test_public_list_and_get(client, make_bike):
     assert body["is_new"] is True and body["description"] == "nice" and body["is_ad"] is False
 
 
-def test_get_bike_404(client):
-    assert client.get("/bikes/12345").status_code == 404
+def test_get_bike_404_and_non_uuid_422(client):
+    assert client.get(f"/bikes/{uuid.uuid4()}").status_code == 404
+    assert client.get("/bikes/12").status_code == 422
+    assert client.get("/spare-parts/12").status_code == 422
+    assert client.get(f"/spare-parts/{uuid.uuid4()}").status_code == 404
+
+
+def test_ids_are_uuids_never_int(client, make_bike, admin_h):
+    b = make_bike()
+    assert str(uuid.UUID(b["id"])) == b["id"]
+    assert client.get("/bikes/").json()[0]["id"] == b["id"]
+    p = client.post("/spare-parts/", headers=admin_h, data={"name": "Pad", "price": "5"}).json()
+    assert str(uuid.UUID(p["id"])) == p["id"]
+    assert client.get(f"/spare-parts/{p['id']}").json()["name"] == "Pad"
+    assert client.get("/spare-parts/").json()[0]["id"] == p["id"]
+
+
+def _pk(db, table, public_id):
+    from sqlalchemy import text
+
+    return db.execute(text(f"select id from {table} where public_id = :p"), {"p": public_id}).scalar()
 
 
 def test_spare_parts_public(client):
@@ -74,9 +94,9 @@ def test_upload_size_cap_413(client, admin_h, monkeypatch):
     assert r.status_code == 413
 
 
-def test_delete_bike_removes_row_then_files(client, make_bike, admin_h):
+def test_delete_bike_removes_row_then_files(client, make_bike, admin_h, db):
     b = make_bike(files=[("image_1", ("a.png", PNG, "image/png"))])
-    folder = Path(settings.UPLOAD_DIR) / "bikes" / str(b["id"])
+    folder = Path(settings.UPLOAD_DIR) / "bikes" / str(_pk(db, "bikes", b["id"]))
     assert folder.exists()
     assert client.delete(f"/bikes/{b['id']}", headers=admin_h).status_code == 204
     assert not folder.exists()
@@ -99,7 +119,7 @@ def test_delete_bike_keeps_files_if_db_delete_fails(db, monkeypatch):
 
     monkeypatch.setattr(BikeRepository, "delete_bike", boom)
     try:
-        BikeService(db).delete_bike(b.id)
+        BikeService(db).delete_bike(b.public_id)
     except RuntimeError:
         pass
     assert (folder / "x.png").exists()
@@ -116,5 +136,58 @@ def test_spare_part_update_cleans_new_files_on_commit_failure(client, admin_h, d
         client.put(
             f"/spare-parts/{pid}", headers=admin_h, files=[("image_1", ("a.png", PNG, "image/png"))], data={"name": "X"}
         )
-    folder = Path(settings.UPLOAD_DIR) / "spare_parts" / str(pid)
+    folder = Path(settings.UPLOAD_DIR) / "spare_parts" / str(_pk(db, "spare_parts", pid))
     assert not folder.exists() or not list(folder.iterdir())
+
+
+def _png(n=1):
+    return [(f"image_{i}", (f"{i}.png", PNG, "image/png")) for i in range(1, n + 1)]
+
+
+def test_add_bike_images_appends_and_caps_at_six(client, make_bike, admin_h):
+    b = make_bike(files=_png(2))
+    r = client.post(f"/bikes/{b['id']}/images", headers=admin_h, files=_png(3))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["id"] == b["id"] and body["image_count"] == 5 and len(body["images"]) == 5
+    assert [i["id"] for i in body["images"][:2]] == [i["id"] for i in b["images"]]
+    full = client.post(f"/bikes/{b['id']}/images", headers=admin_h, files=_png(2))
+    assert full.status_code == 400 and full.json()["detail"] == "A bike can have at most 6 images"
+    assert client.get(f"/bikes/{b['id']}").json()["image_count"] == 5
+
+
+def test_add_bike_images_validation_and_auth(client, make_bike, admin_h, make_user, auth_headers):
+    b = make_bike(files=_png(1))
+    url = f"/bikes/{b['id']}/images"
+    assert client.post(url, files=_png(1)).status_code == 401
+    assert client.post(url, headers=auth_headers(make_user()), files=_png(1)).status_code == 403
+    assert client.post(url, headers=admin_h, files=[("image_1", ("a.png", b"nope", "image/png"))]).status_code == 415
+    assert client.post(url, headers=admin_h, files=[("image_1", ("a.gif", GIF, "image/gif"))]).status_code == 415
+    assert client.post(url, headers=admin_h, data={"x": "1"}).status_code == 422
+    assert client.post(f"/bikes/{uuid.uuid4()}/images", headers=admin_h, files=_png(1)).status_code == 404
+    assert client.post("/bikes/12/images", headers=admin_h, files=_png(1)).status_code == 422
+    assert client.get(f"/bikes/{b['id']}").json()["image_count"] == 1
+
+
+def test_ad_keeps_exactly_one_image(client, make_bike, admin_h):
+    ad = make_bike(files=_png(1), ads="true")
+    assert client.post(f"/bikes/{ad['id']}/images", headers=admin_h, files=_png(1)).status_code == 400
+
+
+def test_delete_bike_image(client, make_bike, admin_h, db):
+    b = make_bike(files=_png(2))
+    first, second = b["images"]
+    other = make_bike(files=_png(2))
+    path = Path(settings.UPLOAD_DIR) / first["url"].removeprefix("/static/")
+    assert path.exists()
+    base = f"/bikes/{b['id']}/images"
+    assert client.delete(f"{base}/{other['images'][0]['id']}", headers=admin_h).status_code == 404
+    assert client.delete(f"/bikes/{b['id']}/images/99999", headers=admin_h).status_code == 404
+    assert client.delete(f"{base}/{first['id']}").status_code == 401
+    r = client.delete(f"{base}/{first['id']}", headers=admin_h)
+    assert r.status_code == 200
+    assert [i["id"] for i in r.json()["images"]] == [second["id"]] and r.json()["image_count"] == 1
+    assert not path.exists()
+    last = client.delete(f"{base}/{second['id']}", headers=admin_h)
+    assert last.status_code == 400
+    assert client.get(f"/bikes/{b['id']}").json()["image_count"] == 1

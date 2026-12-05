@@ -1,3 +1,4 @@
+import uuid
 from typing import Iterable, List, Optional
 from sqlalchemy.orm import Session
 from tables.spare_parts import SparePart, SparePartImage
@@ -40,6 +41,9 @@ class SparePartRepository:
 
     def get_by_id(self, part_id: int) -> Optional[SparePart]:
         return self.db.query(SparePart).filter(SparePart.id == part_id).first()
+
+    def get_by_public_id(self, public_id: uuid.UUID) -> Optional[SparePart]:
+        return self.db.query(SparePart).filter(SparePart.public_id == public_id).first()
 
     def list_all(self) -> List[SparePart]:
         return self.db.query(SparePart).order_by(SparePart.created_at.desc()).all()

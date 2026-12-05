@@ -1,6 +1,8 @@
+import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import text, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from DataBase.core import Base
@@ -10,6 +12,7 @@ class Bike(Base):
     __tablename__ = "bikes"
 
     id = Column(Integer, primary_key=True, index=True)
+    public_id = Column(UUID(as_uuid=True), nullable=False, unique=True, index=True, default=uuid.uuid4, server_default=text("gen_random_uuid()"))
     make = Column(String, nullable=False)
     model_name = Column(String, nullable=False)
     year = Column(Integer, nullable=False)
