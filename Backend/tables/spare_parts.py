@@ -1,6 +1,8 @@
+import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy import text, Boolean, Column, DateTime, ForeignKey, Integer, Numeric, String
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
 from DataBase.core import Base
@@ -9,6 +11,7 @@ class SparePart(Base):
     __tablename__ = "spare_parts"
 
     id = Column(Integer, primary_key=True, index=True)
+    public_id = Column(UUID(as_uuid=True), nullable=False, unique=True, index=True, default=uuid.uuid4, server_default=text("gen_random_uuid()"))
     name = Column(String, nullable=False)
     brand = Column(String, nullable=True)
     compatible_models = Column(String, nullable=True) # comma separated or descriptive

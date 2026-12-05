@@ -4,7 +4,7 @@ import Reveal from "./Reveal";
 export default function ClosingCta() {
   return (
     <section className="px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pb-28">
-      <Reveal className="mx-auto max-w-6xl">
+      <Reveal className="container mx-auto max-w-7xl">
         <div className="rounded-xl bg-brand-ink px-6 py-12 sm:px-12 lg:px-16 lg:py-16">
           <h2 className="max-w-2xl text-4xl text-white sm:text-5xl lg:text-6xl">
             Your next ride is already <span className="text-brand-red">listed.</span>

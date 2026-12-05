@@ -12,7 +12,7 @@ import migrate
 from alembic import command
 from DataBase.core import Base
 
-HEAD = "0003_bike_description_text"
+HEAD = "0004_public_ids"
 ADMIN_URL = make_url(os.environ["TEST_DATABASE_URL"])
 
 LEGACY_DDL = """
@@ -84,6 +84,26 @@ def test_timestamptz_upgrade_keeps_instant(dburl):
     command.downgrade(cfg, migrate.BASELINE)
     with eng.connect() as c:
         assert c.execute(text("select created_at from users")).scalar() == datetime(2024, 5, 6, 7, 8, 9)
+    eng.dispose()
+
+
+def test_public_ids_backfill_existing_rows(dburl):
+    cfg = migrate._alembic_config(dburl)
+    command.upgrade(cfg, "0003_bike_description_text")
+    eng = create_engine(dburl)
+    with eng.begin() as c:
+        for _ in range(3):
+            c.execute(text("INSERT INTO bikes (make, model_name, year, km_driven, ownership, price, insurance, "
+                           "is_new, is_ad, image_count) VALUES ('h','m',2020,0,1,1,false,false,false,0)"))
+            c.execute(text("INSERT INTO spare_parts (name, price) VALUES ('p', 1)"))
+    command.upgrade(cfg, "head")
+    with eng.connect() as c:
+        for t in ("bikes", "spare_parts"):
+            ids = c.execute(text(f"select public_id from {t}")).scalars().all()
+            assert len(ids) == 3 and len(set(ids)) == 3 and all(isinstance(i, uuid.UUID) for i in ids)
+    command.downgrade(cfg, "0003_bike_description_text")
+    with eng.connect() as c:
+        assert c.execute(text("select count(*) from bikes")).scalar() == 3
     eng.dispose()
 
 

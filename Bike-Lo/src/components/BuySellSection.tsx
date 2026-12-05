@@ -12,7 +12,7 @@ const benefits = [
 export default function BuySellSection() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
+      <div className="container mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
         <Reveal className="rounded-xl border border-line bg-surface p-6 sm:p-10">
           <h2 className="text-4xl text-brand-ink sm:text-5xl">Buy a bike that has been checked</h2>
           <ul className="mt-8 grid gap-6 sm:grid-cols-2">

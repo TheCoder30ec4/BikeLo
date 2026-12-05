@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from typing import List, Optional
 
@@ -21,7 +22,7 @@ class SparePartImageResponse(BaseModel):
         from_attributes = True
 
 class SparePartResponse(BaseModel):
-    id: int
+    id: uuid.UUID = Field(validation_alias="public_id")
     name: str
     brand: Optional[str]
     compatible_models: Optional[str]

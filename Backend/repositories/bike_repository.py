@@ -1,3 +1,4 @@
+import uuid
 from typing import Iterable, List
 
 from sqlalchemy.orm import Session
@@ -43,6 +44,15 @@ class BikeRepository:
 
     def get_by_id(self, bike_id: int) -> Bike | None:
         return self.db.query(Bike).filter(Bike.id == bike_id).first()
+
+    def get_by_public_id(self, public_id: uuid.UUID) -> Bike | None:
+        return self.db.query(Bike).filter(Bike.public_id == public_id).first()
+
+    def remove_image(self, bike: Bike, image: BikeImage) -> None:
+        self.db.delete(image)
+        bike.image_count = max(bike.image_count - 1, 0)
+        self.db.commit()
+        self.db.refresh(bike)
 
     def list_bikes(self) -> List[Bike]:
         return self.db.query(Bike).order_by(Bike.created_at.desc()).all()

@@ -11,7 +11,7 @@ const categories = [
 export default function BrowseByStyle() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-6xl">
+      <div className="container mx-auto max-w-7xl">
         <Reveal>
           <h2 className="text-4xl text-brand-ink sm:text-5xl lg:text-6xl">Start with how you ride</h2>
         </Reveal>

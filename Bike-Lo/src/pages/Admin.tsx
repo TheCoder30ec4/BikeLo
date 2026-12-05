@@ -29,6 +29,21 @@ export default function Admin() {
             </div>
           </section>
 
+          <section aria-labelledby="admin-parts" className="bg-card border border-border rounded-lg p-6 flex flex-col">
+            <h2 id="admin-parts" className="text-3xl mb-2">Spare parts</h2>
+            <p className="text-sm text-ink-muted flex-1">
+              Browse the parts catalog or add a new part with photos.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button asChild variant="outline">
+                <Link to="/parts">View parts</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/admin/add-part">Add part</Link>
+              </Button>
+            </div>
+          </section>
+
           <section aria-labelledby="admin-users" className="bg-card border border-border rounded-lg p-6 flex flex-col">
             <h2 id="admin-users" className="text-3xl mb-2">User management</h2>
             <p className="text-sm text-ink-muted flex-1">

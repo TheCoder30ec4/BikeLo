@@ -67,69 +67,157 @@ def test_admin_lists_paginated_with_total(client, make_user, admin_user, auth_he
 
 # ---- leads
 
-LEAD = {"bike_id": 1, "name": "Ann <b>", "phone": "9999999999", "message": "<script>x</script>"}
+import uuid
+
+import pytest
+
+from config import settings
+
+LEAD = {"name": "Ann <b>", "phone": "9999999999", "message": "<script>x</script>"}
+INBOX = "leads@example.com"
+
+
+@pytest.fixture
+def inbox(monkeypatch):
+    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", INBOX)
+
+
+@pytest.fixture
+def make_part(client, admin_h):
+    def _make(**over):
+        r = client.post("/spare-parts/", headers=admin_h, data={"name": "Brake <i>Pad</i>", "price": "5", **over})
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    return _make
 
 
 def _html(msg):
     return msg.get_body(("html",)).get_content()
 
 
-def test_lead_renders_server_side_and_escapes(client, make_bike, make_user, auth_headers, outbox, monkeypatch):
-    from config import settings
+def _assert_branded(msg):
+    html = _html(msg)
+    assert 'src="cid:logo"' in html and "#E10600" in html and "+91 9177877996" in html
+    (img,) = [p for p in msg.walk() if p.get_content_maintype() == "image"]
+    assert img["Content-ID"] == "<logo>" and img.get_content_type() == "image/png"
+    assert msg.get_body(("plain",)) is not None
 
-    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
-    make_bike(make="<i>Honda</i>")
+
+def test_lead_renders_server_side_and_escapes(client, make_bike, make_user, auth_headers, outbox, inbox):
+    bike = make_bike(make="<i>Honda</i>")
     user = make_user()
-    r = client.post("/leads/capture", headers=auth_headers(user), json=LEAD)
+    r = client.post("/leads/capture", headers=auth_headers(user), json={**LEAD, "bike_id": bike["id"]})
     assert r.status_code == 202, r.text
-    (msg,) = outbox.to("leads@example.com")
+    (msg,) = outbox.to(INBOX)
     html = _html(msg)
     assert "<script>" not in html and "&lt;script&gt;" in html
     assert "&lt;b&gt;" in html and "<i>Honda" not in html
     assert user.email in html
     assert msg["Reply-To"] == user.email
+    _assert_branded(msg)
 
 
-def test_lead_recipients_company_and_confirmation_only(client, make_bike, make_user, auth_headers, outbox, monkeypatch):
-    from config import settings
-
-    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
-    make_bike()
+def test_lead_sends_company_and_confirmation(client, make_bike, make_user, auth_headers, outbox, inbox):
+    bike = make_bike()
     user = make_user()
-    assert client.post("/leads/capture", headers=auth_headers(user), json=LEAD).status_code == 202
-    assert sorted(m["To"] for m in outbox.messages) == sorted(["leads@example.com", user.email])
-    assert "<script>" not in _html(outbox.to(user.email)[0])
+    assert client.post("/leads/capture", headers=auth_headers(user), json={**LEAD, "bike_id": bike["id"]}).status_code == 202
+    assert sorted(m["To"] for m in outbox.messages) == sorted([INBOX, user.email])
+    conf = outbox.to(user.email)[0]
+    assert "<script>" not in _html(conf)
+    _assert_branded(conf)
 
 
-def test_lead_rejects_extra_fields_and_unknown_bike(client, make_bike, make_user, auth_headers, outbox):
-    make_bike()
+def test_part_lead(client, make_part, make_user, auth_headers, outbox, inbox):
+    part = make_part()
+    user = make_user()
+    r = client.post("/leads/capture", headers=auth_headers(user), json={**LEAD, "part_id": part["id"]})
+    assert r.status_code == 202, r.text
+    assert len(outbox.messages) == 2
+    for m in outbox.messages:
+        assert "Brake" in m.get_body(("plain",)).get_content()
+        assert "<i>Pad" not in _html(m)
+
+
+def test_lead_validation(client, make_bike, make_part, make_user, auth_headers, outbox, inbox):
+    bike, part = make_bike(), make_part()
     h = auth_headers(make_user())
     for extra in ({"html": "<x>"}, {"subject": "s"}, {"recipient": "evil@x.com"}, {"to": "e@x.com"}):
-        assert client.post("/leads/capture", headers=h, json={**LEAD, **extra}).status_code == 422
-    assert client.post("/leads/capture", headers=h, json={**LEAD, "bike_id": 99}).status_code == 404
+        assert client.post("/leads/capture", headers=h, json={**LEAD, "bike_id": bike["id"], **extra}).status_code == 422
+    # xor: none, both, non-uuid
+    assert client.post("/leads/capture", headers=h, json=LEAD).status_code == 422
+    both = {**LEAD, "bike_id": bike["id"], "part_id": part["id"]}
+    assert client.post("/leads/capture", headers=h, json=both).status_code == 422
+    assert client.post("/leads/capture", headers=h, json={**LEAD, "bike_id": 1}).status_code == 422
+    # unknown
+    assert client.post("/leads/capture", headers=h, json={**LEAD, "bike_id": str(uuid.uuid4())}).status_code == 404
+    assert client.post("/leads/capture", headers=h, json={**LEAD, "part_id": str(uuid.uuid4())}).status_code == 404
     assert outbox.messages == []
 
 
-def test_lead_requires_auth_and_config(client, make_bike, make_user, auth_headers, monkeypatch):
-    from config import settings
-
-    make_bike()
-    assert client.post("/leads/capture", json=LEAD).status_code == 401
+def test_lead_requires_auth_and_config(client, make_bike, make_user, auth_headers, outbox, monkeypatch):
+    body = {**LEAD, "bike_id": make_bike()["id"]}
+    assert client.post("/leads/capture", json=body).status_code == 401
     monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "")
-    assert client.post("/leads/capture", headers=auth_headers(make_user()), json=LEAD).status_code == 503
+    assert client.post("/leads/capture", headers=auth_headers(make_user()), json=body).status_code == 503
+    assert outbox.messages == []
 
 
-def test_lead_mail_failure_503_and_no_pii_in_logs(client, make_bike, make_user, auth_headers, outbox, monkeypatch, caplog):
-    from config import settings
-
-    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "leads@example.com")
-    make_bike()
+def test_lead_background_failure_only_logged(client, make_bike, make_user, auth_headers, outbox, inbox, caplog):
+    body = {**LEAD, "bike_id": make_bike()["id"]}
     user = make_user()
     caplog.set_level(logging.DEBUG)
     outbox.fail = True
-    r = client.post("/leads/capture", headers=auth_headers(user), json=LEAD)
-    assert r.status_code == 503 and "simulated" not in r.text
+    r = client.post("/leads/capture", headers=auth_headers(user), json=body)
+    assert r.status_code == 202 and "simulated" not in r.text
+    assert "Background mail failed" in caplog.text
     outbox.fail = False
-    assert client.post("/leads/capture", headers=auth_headers(user), json=LEAD).status_code == 202
+    assert client.post("/leads/capture", headers=auth_headers(user), json=body).status_code == 202
     text = caplog.text
     assert user.email not in text and "9999999999" not in text and "Ann" not in text
+
+
+# ---- sell notifications
+
+LISTING = {"model": "Pulsar <script>", "year": 2020, "no_of_owners": 1, "insurance_available": True,
+           "finance_hypothecation": False, "original_rc_available": True}
+
+
+def test_sell_listing_sends_company_and_user_mail(client, make_user, auth_headers, outbox, inbox):
+    user = make_user(name="Sam <b>")
+    r = client.post("/sell-listings/", headers=auth_headers(user), json=LISTING)
+    assert r.status_code == 200, r.text
+    (co,) = outbox.to(INBOX)
+    (me,) = outbox.to(user.email)
+    assert co["Reply-To"] == user.email
+    html = _html(co)
+    assert "Pulsar" in html and "<script>" not in html and "&lt;script&gt;" in html
+    assert user.email in html and user.phone in html and "Sam &lt;b&gt;" in html
+    _assert_branded(co)
+    _assert_branded(me)
+
+
+def test_sell_bike_sends_company_and_user_mail(client, make_user, auth_headers, outbox, inbox):
+    user = make_user()
+    r = _submit(client, auth_headers(user), rc_card=("rc.pdf", PDF, "application/pdf"))
+    assert r.status_code == 200, r.text
+    (co,) = outbox.to(INBOX)
+    assert "KA01AB1234" in co.get_body(("plain",)).get_content()
+    assert co["Reply-To"] == user.email
+    assert len(outbox.to(user.email)) == 1
+
+
+def test_sell_saves_without_inbox_and_survives_mail_failure(client, make_user, auth_headers, outbox, monkeypatch):
+    user = make_user()
+    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "")
+    assert client.post("/sell-listings/", headers=auth_headers(user), json=LISTING).status_code == 200
+    assert outbox.messages == []
+    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", INBOX)
+    outbox.fail = True
+    assert client.post("/sell-listings/", headers=auth_headers(user), json=LISTING).status_code == 200
+
+
+def test_sell_rate_limited(client, make_user, auth_headers, outbox, inbox):
+    h = auth_headers(make_user())
+    codes = [client.post("/sell-listings/", headers=h, json=LISTING).status_code for _ in range(6)]
+    assert codes[:5] == [200] * 5 and codes[5] == 429

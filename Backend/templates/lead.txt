@@ -1,7 +1,11 @@
-2TruePrice - new bike lead
+2TruePrice - new lead
 
-Bike: $bike
+Item: $item
 Name: $name
 Phone: $phone
 Email: $email
 Message: $message
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

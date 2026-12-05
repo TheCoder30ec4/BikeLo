@@ -7,7 +7,7 @@ import { useCatalog } from "@/hooks/use-catalog";
 export default function Bikes() {
   const [params] = useSearchParams();
   // ?style=scooter pre-fills the search box; the API has no style field yet.
-  const { filterProps, filteredBikes, wishlistedBikes, handleWishlistToggle } = useCatalog(
+  const { filterProps, gridProps, filteredBikes, wishlistedBikes, handleWishlistToggle } = useCatalog(
     params.get("style") ?? ""
   );
 
@@ -27,7 +27,7 @@ export default function Bikes() {
           <FilterSidebar {...filterProps} />
           <div className="min-w-0 flex-1">
             <BikeGrid
-              bikes={filteredBikes}
+              {...gridProps}
               wishlistedBikes={wishlistedBikes}
               onWishlistToggle={handleWishlistToggle}
               headingAs="h2"

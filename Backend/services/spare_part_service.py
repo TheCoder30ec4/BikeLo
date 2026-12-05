@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
@@ -41,15 +43,23 @@ class SparePartService:
                 delete_spare_part_upload_folder(part.id)
             raise
 
+    def _get(self, public_id: uuid.UUID):
+        part = self.repo.get_by_public_id(public_id)
+        if not part:
+            raise HTTPException(status_code=404, detail="Spare part not found")
+        return part
+
+    def get_part(self, public_id: uuid.UUID) -> SparePartResponse:
+        return SparePartResponse.model_validate(self._get(public_id))
+
     def update_part(
         self,
-        part_id: int,
+        public_id: uuid.UUID,
         data: dict,
         files: list[UploadFile] = None,
     ) -> SparePartResponse:
-        part = self.repo.get_by_id(part_id)
-        if not part:
-            raise HTTPException(status_code=404, detail="Spare part not found")
+        part = self._get(public_id)
+        part_id = part.id
 
         if files:
             validated_files = validate_image_uploads(files, max_files=5)
@@ -74,10 +84,8 @@ class SparePartService:
 
         return SparePartResponse.model_validate(part)
 
-    def delete_part(self, part_id: int) -> None:
-        part = self.repo.get_by_id(part_id)
-        if not part:
-            raise HTTPException(status_code=404, detail="Spare part not found")
+    def delete_part(self, public_id: uuid.UUID) -> None:
+        part_id = self._get(public_id).id
         self.repo.delete(part_id)  # commits; files go only after the row is gone
         delete_spare_part_upload_folder(part_id)
 

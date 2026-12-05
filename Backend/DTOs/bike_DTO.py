@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -52,7 +53,7 @@ class BikeImageResponse(BaseModel):
 
 class BikeResponse(BaseModel):
     """API response for a bike. No strict validation so existing DB rows (e.g. year=0) serialize without error."""
-    id: int
+    id: uuid.UUID = Field(validation_alias="public_id")
     make: str
     model_name: str
     year: int

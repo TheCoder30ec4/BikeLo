@@ -14,7 +14,7 @@ const partners = [
 export default function BrandMarquee() {
   return (
     <section id="ourclients" aria-labelledby="brands-title" className="px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
+      <div className="container mx-auto max-w-7xl">
         <h2 id="brands-title" className="mb-4 text-2xl text-brand-ink sm:text-3xl">
           Brands we deal in
         </h2>
