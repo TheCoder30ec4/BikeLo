@@ -23,6 +23,8 @@ const Admin = lazy(() => import('@/pages/Admin'))
 const AdminAddBike = lazy(() => import('@/pages/AdminAddBike'))
 const AdminAddPart = lazy(() => import('@/pages/AdminAddPart'))
 const PartDetails = lazy(() => import('@/pages/PartDetails'))
+const Insurance = lazy(() => import('@/pages/Insurance'))
+const AdminInsurance = lazy(() => import('@/pages/AdminInsurance'))
 const AdminUsers = lazy(() => import('@/pages/AdminUsers'))
 const BikeDetails = lazy(() => import('@/pages/BikeDetails'))
 const Privacy = lazy(() => import('@/pages/Privacy'))
@@ -40,6 +42,7 @@ const TITLES: Record<string, string> = {
   '/bikes': `Browse bikes | ${BRAND}`,
   '/buy': `Buy a bike | ${BRAND}`,
   '/sell': `Sell your bike | ${BRAND}`,
+  '/insurance': `Bike insurance | ${BRAND}`,
   '/parts': `Spare parts | ${BRAND}`,
   '/about': `About us | ${BRAND}`,
   '/privacy': `Privacy policy | ${BRAND}`,
@@ -49,6 +52,7 @@ const TITLES: Record<string, string> = {
   '/admin/add-bike': `Add bike | Admin | ${BRAND}`,
   '/admin/add-part': `Add part | Admin | ${BRAND}`,
   '/admin/users': `Users | Admin | ${BRAND}`,
+  '/admin/insurance': `Insurance requests | Admin | ${BRAND}`,
 }
 
 function titleFor(pathname: string) {
@@ -117,6 +121,7 @@ function App() {
                   <Route path="/buy" element={<Buy />} />
                   <Route path="/sell" element={<Sell />} />
                   <Route path="/service" element={<Navigate to="/" replace />} />
+                  <Route path="/insurance" element={<Insurance />} />
                   <Route path="/parts" element={<Parts />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<Privacy />} />
@@ -126,6 +131,7 @@ function App() {
                   <Route path="/admin/add-bike" element={<RequireAdmin><AdminAddBike /></RequireAdmin>} />
                   <Route path="/admin/add-part" element={<RequireAdmin><AdminAddPart /></RequireAdmin>} />
                   <Route path="/admin/users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
+                  <Route path="/admin/insurance" element={<RequireAdmin><AdminInsurance /></RequireAdmin>} />
                   <Route path="/buy/:id" element={<BikeDetails />} />
                   <Route path="/parts/:id" element={<PartDetails />} />
                   <Route path="*" element={<NotFound />} />
