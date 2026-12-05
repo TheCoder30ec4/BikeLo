@@ -2,6 +2,10 @@
 
 Hi $name,
 
-We received your enquiry about $bike. Our team will contact you on $phone soon.
+Thanks for your interest in $item. Our team will contact you on $phone soon.
 
 Your message: $message
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

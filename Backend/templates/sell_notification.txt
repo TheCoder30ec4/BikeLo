@@ -1,0 +1,13 @@
+2TruePrice - new sell submission: $kind
+
+Seller
+Name: $name
+Email: $email
+Phone: $phone
+
+Details
+$details
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

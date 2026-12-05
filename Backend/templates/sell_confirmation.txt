@@ -1,0 +1,11 @@
+2TruePrice
+
+Hi $name,
+
+Thanks for submitting your bike. Our team will review it and contact you soon.
+
+$details
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

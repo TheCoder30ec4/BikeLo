@@ -2213,6 +2213,16 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "description": "Documents are stored under UPLOAD_DIR/sell_bikes/{id}/ which is NOT mounted under /static.",
@@ -2466,6 +2476,16 @@
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2485,7 +2505,7 @@
         "tags": [
           "leads"
         ],
-        "summary": "Submit a lead for a bike",
+        "summary": "Submit a lead for a bike or spare part",
         "operationId": "captureLead",
         "security": [
           {
@@ -2495,7 +2515,7 @@
         "x-auth": "user",
         "responses": {
           "202": {
-            "description": "Accepted",
+            "description": "Accepted; mails are sent in the background",
             "content": {
               "application/json": {
                 "schema": {
@@ -4134,17 +4154,27 @@
       "LeadCaptureRequest": {
         "type": "object",
         "required": [
-          "bike_id",
           "name",
           "phone"
         ],
         "additionalProperties": false,
-        "description": "Structured lead. Server renders the email from a fixed server-side template (all values HTML-escaped) and sends ONLY to COMPANY_LEAD_INBOX via the configured mailer. Client-supplied HTML, subject or recipient fields are rejected (422). Requester email is taken from the authenticated user.",
+        "description": "Structured lead. Exactly one of bike_id or part_id (else 422). Server renders the email from fixed templates (all values HTML-escaped) and queues it in the background to COMPANY_LEAD_INBOX plus a confirmation to the requester. Client-supplied HTML, subject or recipient fields are rejected (422).",
         "properties": {
           "bike_id": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Must exist, else 404"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Must exist, else 404. Exactly one of bike_id/part_id."
+          },
+          "part_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Spare part id; must exist, else 404. Exactly one of bike_id/part_id."
           },
           "name": {
             "type": "string",
