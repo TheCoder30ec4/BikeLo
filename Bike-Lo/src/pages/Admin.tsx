@@ -55,6 +55,18 @@ export default function Admin() {
               </Button>
             </div>
           </section>
+
+          <section aria-labelledby="admin-insurance" className="bg-card border border-border rounded-lg p-6 flex flex-col">
+            <h2 id="admin-insurance" className="text-3xl mb-2">Insurance requests</h2>
+            <p className="text-sm text-ink-muted flex-1">
+              See quote requests and open the uploaded RC card or invoice.
+            </p>
+            <div className="mt-4">
+              <Button asChild variant="outline">
+                <Link to="/admin/insurance">Open requests</Link>
+              </Button>
+            </div>
+          </section>
         </div>
       </div>
     </div>

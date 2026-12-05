@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('navbar order', async ({ page }) => {
   await page.goto('/')
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link')
-  await expect(links).toHaveText(['Buy', 'Sell', 'Spare Parts', 'Service', 'About Us'])
+  await expect(links).toHaveText(['Buy', 'Sell', 'Spare Parts', 'Insurance', 'About Us'])
 })
 
 test('landing section order', async ({ page }) => {

@@ -54,7 +54,9 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="BikeLo API", lifespan=lifespan)
+# Interactive docs and the schema are for dev/staging; production does not publish them.
+_docs = {} if _IS_DEV else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+app = FastAPI(title="2TruePrice API", lifespan=lifespan, **_docs)
 
 # CORS: allow frontend (Vite default dev origin) to call the API
 app.add_middleware(

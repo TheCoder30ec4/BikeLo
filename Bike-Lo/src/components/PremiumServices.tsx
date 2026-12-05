@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 import Reveal from "@/components/landing/Reveal";
 import { BikeIcon, CoinIcon, ShieldIcon, SwapIcon, TagIcon } from "@/components/landing/icons";
 
-// Exchange, finance and insurance have no pages yet; they route to /sell and /about until they do.
+// Exchange and finance have no pages yet; they route to /sell and /about until they do.
 const services = [
   { Icon: BikeIcon, title: "Buy", body: "Inspected bikes with an engine warranty.", cta: "Browse bikes", to: "/bikes" },
   { Icon: TagIcon, title: "Sell", body: "Send your bike's details and get an offer.", cta: "Sell my bike", to: "/sell" },
   { Icon: SwapIcon, title: "Exchange", body: "Trade in your current bike against the one you want.", cta: "Start an exchange", to: "/sell" },
   { Icon: CoinIcon, title: "Refinance", body: "Finance a purchase, or refinance a bike you already own.", cta: "Ask about finance", to: "/about" },
-  { Icon: ShieldIcon, title: "Insurance", body: "Cover for two-wheelers and four-wheelers.", cta: "Ask about insurance", to: "/about" },
+  { Icon: ShieldIcon, title: "Insurance", body: "Cover for two-wheelers and four-wheelers.", cta: "Get insured", to: "/insurance" },
 ];
 
 export default function PremiumServices() {

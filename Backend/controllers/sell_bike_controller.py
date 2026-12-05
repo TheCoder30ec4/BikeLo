@@ -10,6 +10,9 @@ from DTOs.sell_bike_DTO import SellBikeResponse
 from dependencies.auth import CurrentUser, RequireAdmin
 from services import mail_service
 from services.sell_bike_service import SellBikeService
+from utils.upload import find_sell_bike_document
+
+_DOC_MIME = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".png": "image/png"}
 
 router = APIRouter(prefix="/sell-bikes", tags=["sell-bikes"])
 
@@ -31,7 +34,7 @@ def submit_sell_bike(
     rc_card: UploadFile | None = File(None, description="Upload RC card (used vehicles). PDF, JPG, PNG"),
 ) -> SellBikeResponse:
     """
-    Submit a bike for sale. User must be logged in.
+    Insurance quote request. User must be logged in.
 
     - **New vehicle**: provide ex_showroom and upload invoice.
     - **Existing/used vehicle**: provide registration_no and upload RC card.
@@ -59,7 +62,13 @@ def submit_sell_bike(
         details["Invoice"] = "uploaded"
     if row.rc_card_url:
         details["RC card"] = "uploaded"
-    mail_service.queue_sell_mails(background, current_user, "bike", details)
+    kind = "invoice" if row.invoice_url else "rc_card"
+    attachment = None
+    # read the saved, already-validated file now: the UploadFile is closed once the request ends
+    if (path := find_sell_bike_document(row.id, kind)) is not None:
+        attachment = (f"{kind}{path.suffix.lower()}", path.read_bytes(), _DOC_MIME.get(path.suffix.lower(), "application/octet-stream"))
+    label = f"{row.brand} {row.model} ({'New' if row.vehicle_type == 'new' else 'Used'})"
+    mail_service.queue_insurance_mails(background, current_user, details, " ".join(label.split()), attachment)
     return row
 
 

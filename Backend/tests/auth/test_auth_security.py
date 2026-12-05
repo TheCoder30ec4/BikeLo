@@ -68,6 +68,19 @@ def test_key_func_uses_client_host():
     assert client_ip_key(req) == "9.9.9.9"
 
 
+def test_key_func_uses_cf_header_only_when_trusted(monkeypatch):
+    from types import SimpleNamespace
+
+    from config import settings
+    from utils.rate_limit import client_ip_key
+
+    req = SimpleNamespace(headers={"cf-connecting-ip": "203.0.113.7"}, client=SimpleNamespace(host="172.18.0.9"))
+    assert client_ip_key(req) == "172.18.0.9"
+    monkeypatch.setattr(settings, "TRUST_CF_CONNECTING_IP", True)
+    assert client_ip_key(req) == "203.0.113.7"
+    assert client_ip_key(SimpleNamespace(headers={}, client=SimpleNamespace(host="172.18.0.9"))) == "172.18.0.9"
+
+
 # 3. email normalisation -----------------------------------------------------
 def test_signup_email_normalised_and_duplicate_detected(client, outbox):
     body = {"name": "A", "email": "  Mixed@Example.COM ", "password": PW, "phone": "9000000001"}

@@ -221,3 +221,51 @@ def test_sell_rate_limited(client, make_user, auth_headers, outbox, inbox):
     h = auth_headers(make_user())
     codes = [client.post("/sell-listings/", headers=h, json=LISTING).status_code for _ in range(6)]
     assert codes[:5] == [200] * 5 and codes[5] == 429
+
+
+# ---- insurance mails
+
+def test_insurance_mails(client, make_user, auth_headers, outbox, monkeypatch):
+    from config import settings
+
+    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "co@example.com")
+    u = make_user()
+    data = {"vehicle_type": "existing", "registration_no": "KA01", "brand": "Hon\r\nBcc: x@y.z", "model": "M", "year": "2020"}
+    r = client.post("/sell-bikes/", headers=auth_headers(u), data=data, files={"rc_card": ("x.pdf", PDF, "application/pdf")})
+    assert r.status_code == 200, r.text
+    (co,) = outbox.to("co@example.com")
+    assert co["Subject"] == "New insurance quote request: Hon Bcc: x@y.z M (Used)"
+    assert co["Bcc"] is None and co["Reply-To"] == u.email
+    (att,) = list(co.iter_attachments())
+    assert att.get_filename() == "rc_card.pdf" and att.get_content_type() == "application/pdf"
+    assert att.get_payload(decode=True) == PDF
+    (conf,) = outbox.to(u.email)
+    assert conf["Subject"] == "We received your insurance request - 2rueprice.com"
+    assert "insurance quote" in conf.get_body(("plain",)).get_content()
+    assert not list(conf.iter_attachments())
+
+
+def test_insurance_new_invoice_attachment(client, make_user, auth_headers, outbox, monkeypatch):
+    from config import settings
+
+    monkeypatch.setattr(settings, "COMPANY_LEAD_INBOX", "co@example.com")
+    r = _submit(client, auth_headers(make_user()), kind="new", invoice=("i.png", PNG, "image/png"))
+    assert r.status_code == 200
+    (co,) = outbox.to("co@example.com")
+    assert co["Subject"].endswith("(New)")
+    (att,) = list(co.iter_attachments())
+    assert att.get_filename() == "invoice.png" and att.get_content_type() == "image/png"
+
+
+def test_saving_document_replaces_stale_file_for_reused_id():
+    import io
+
+    from fastapi import UploadFile
+
+    from utils.upload import find_sell_bike_document, save_sell_bike_document
+
+    save_sell_bike_document(UploadFile(io.BytesIO(JPEG), filename="old.jpg"), 987654, "rc_card")
+    save_sell_bike_document(UploadFile(io.BytesIO(PDF), filename="new.pdf"), 987654, "rc_card")
+    path = find_sell_bike_document(987654, "rc_card")
+    assert path is not None and path.suffix == ".pdf"
+    assert len([n for n in path.parent.iterdir() if n.name.startswith(path.name[:3])]) == 1
