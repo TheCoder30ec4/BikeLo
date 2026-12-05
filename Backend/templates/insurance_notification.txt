@@ -1,0 +1,15 @@
+2TruePrice - new insurance quote request
+
+Customer
+Name: $name
+Email: $email
+Phone: $phone
+
+Vehicle
+$details
+
+The uploaded document is attached.
+
+--
+2TruePrice · True Price. Right Ride.
+sales@2rueprice.com · +91 9177877996

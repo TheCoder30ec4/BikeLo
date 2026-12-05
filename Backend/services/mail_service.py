@@ -34,7 +34,9 @@ def _logo() -> bytes:
     return (TEMPLATE_DIR / "logo.png").read_bytes()
 
 
-def _build(to: str, subject: str, text: str, html: str, reply_to: str | None) -> EmailMessage:
+def _build(
+    to: str, subject: str, text: str, html: str, reply_to: str | None, attachments: list[tuple[str, bytes, str]] | None = None
+) -> EmailMessage:
     msg = EmailMessage()
     sender = settings.MAIL_FROM or settings.SMTP_USERNAME or "noreply@localhost"
     msg["From"] = formataddr((settings.MAIL_FROM_NAME, sender))
@@ -45,6 +47,9 @@ def _build(to: str, subject: str, text: str, html: str, reply_to: str | None) ->
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
     msg.get_body(("html",)).add_related(_logo(), "image", "png", cid="<logo>", disposition="inline", filename="logo.png")
+    for filename, content, mime in attachments or []:
+        maintype, _, subtype = mime.partition("/")
+        msg.add_attachment(content, maintype=maintype, subtype=subtype or "octet-stream", filename=filename)
     return msg
 
 
@@ -75,8 +80,10 @@ def _deliver(msg: EmailMessage) -> None:
         raise MailError(f"SMTP delivery failed: {type(e).__name__}") from e
 
 
-def send_mail(to: str, subject: str, text: str, html: str, reply_to: str | None = None) -> None:
-    _deliver(_build(to, subject, text, html, reply_to))
+def send_mail(
+    to: str, subject: str, text: str, html: str, reply_to: str | None = None, attachments: list[tuple[str, bytes, str]] | None = None
+) -> None:
+    _deliver(_build(to, subject, text, html, reply_to, attachments))
 
 
 def send_otp(to: str, code: str, purpose: str) -> None:
@@ -84,10 +91,12 @@ def send_otp(to: str, code: str, purpose: str) -> None:
     send_mail(to, f"Your 2TruePrice {purpose} code", text, html)
 
 
-def send_mail_background(to: str, subject: str, text: str, html: str, reply_to: str | None = None) -> None:
+def send_mail_background(
+    to: str, subject: str, text: str, html: str, reply_to: str | None = None, attachments: list[tuple[str, bytes, str]] | None = None
+) -> None:
     """For BackgroundTasks: never raises. Logs failure type only (no addresses/PII)."""
     try:
-        send_mail(to, subject, text, html, reply_to)
+        send_mail(to, subject, text, html, reply_to, attachments)
     except Exception as e:  # noqa: BLE001 - a background task must not crash the worker
         logger.warning("Background mail failed (%s): %s", subject.split(":")[0][:40], e if isinstance(e, MailError) else type(e).__name__)
 
@@ -104,4 +113,25 @@ def queue_sell_mails(background, user, kind: str, details: dict) -> None:
         send_mail_background, settings.COMPANY_LEAD_INBOX, f"New sell submission: {kind}", text, html, user.email
     )
     text, html = render("sell_confirmation", **ctx)
-    background.add_task(send_mail_background, user.email, "We received your bike - 2TruePrice", text, html)
+    background.add_task(send_mail_background, user.email, "We received your listing - 2TruePrice", text, html)
+
+
+def queue_insurance_mails(background, user, details: dict, subject_label: str, attachment: tuple[str, bytes, str] | None) -> None:
+    """Company notification (with the uploaded document attached) + user confirmation for an insurance quote request."""
+    if not settings.COMPANY_LEAD_INBOX:
+        logger.warning("Insurance request saved but COMPANY_LEAD_INBOX is unset: no mail queued")
+        return
+    lines = "\n".join(f"{k}: {v}" for k, v in details.items())
+    ctx = {"name": user.name, "email": user.email, "phone": user.phone, "details": lines}
+    text, html = render("insurance_notification", **ctx)
+    background.add_task(
+        send_mail_background,
+        settings.COMPANY_LEAD_INBOX,
+        f"New insurance quote request: {subject_label}",
+        text,
+        html,
+        user.email,
+        [attachment] if attachment else None,
+    )
+    text, html = render("insurance_confirmation", **ctx)
+    background.add_task(send_mail_background, user.email, "We received your insurance request - 2rueprice.com", text, html)
