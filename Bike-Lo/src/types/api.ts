@@ -94,6 +94,23 @@ export interface UpdateBikeRequest {
   is_ad?: boolean | null;
 }
 
+// ----- Spare parts -----
+export interface SparePartResponse {
+  id: string;
+  name: string;
+  brand: string | null;
+  compatible_models: string | null;
+  /** Rupees. */
+  price: number;
+  condition: string | null;
+  description: string | null;
+  is_available: boolean;
+  image_count: number;
+  created_at: string;
+  updated_at: string | null;
+  images: BikeImageResponse[];
+}
+
 // ----- Sell Bikes -----
 export interface SellBikeResponse {
   id: number;
@@ -134,7 +151,9 @@ export interface SellListingResponse {
 
 // ----- Leads -----
 export interface LeadCaptureRequest {
-  bike_id: string;
+  /** Exactly one of bike_id or part_id is set. */
+  bike_id?: string;
+  part_id?: string;
   name: string;
   phone: string;
   message?: string | null;
