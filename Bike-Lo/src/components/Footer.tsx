@@ -20,7 +20,6 @@ const columns: { title: string; links: FooterLink[] }[][] = [
         { label: "Buy bike", to: "/buy" },
         { label: "Sell bike", to: "/sell" },
         { label: "Spare parts", to: "/parts" },
-        { label: "Bike service", to: "/service" },
       ],
     },
   ],

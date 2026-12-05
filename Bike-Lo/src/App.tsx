@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { ThemeProvider } from '@/hooks/use-theme'
 import { AuthProvider } from '@/hooks/use-auth'
@@ -14,7 +14,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 const Bikes = lazy(() => import('@/pages/Bikes'))
 const Buy = lazy(() => import('@/pages/Buy'))
 const Sell = lazy(() => import('@/pages/Sell'))
-const Service = lazy(() => import('@/pages/Service'))
 const Parts = lazy(() => import('@/pages/Parts'))
 const About = lazy(() => import('@/pages/About'))
 const Auth = lazy(() => import('@/pages/Auth'))
@@ -41,7 +40,6 @@ const TITLES: Record<string, string> = {
   '/bikes': `Browse bikes | ${BRAND}`,
   '/buy': `Buy a bike | ${BRAND}`,
   '/sell': `Sell your bike | ${BRAND}`,
-  '/service': `Bike service | ${BRAND}`,
   '/parts': `Spare parts | ${BRAND}`,
   '/about': `About us | ${BRAND}`,
   '/privacy': `Privacy policy | ${BRAND}`,
@@ -118,7 +116,7 @@ function App() {
                   <Route path="/bikes" element={<Bikes />} />
                   <Route path="/buy" element={<Buy />} />
                   <Route path="/sell" element={<Sell />} />
-                  <Route path="/service" element={<Service />} />
+                  <Route path="/service" element={<Navigate to="/" replace />} />
                   <Route path="/parts" element={<Parts />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<Privacy />} />
