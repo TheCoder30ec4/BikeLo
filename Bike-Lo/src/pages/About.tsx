@@ -1,3 +1,5 @@
+import OfficeCard from "@/components/OfficeCard";
+
 export default function About() {
   return (
     <div className="pt-16 min-h-screen">
@@ -33,6 +35,8 @@ export default function About() {
             True Price. Right Ride.
           </p>
         </div>
+
+        <OfficeCard size="large" className="mt-12" />
       </div>
     </div>
   );

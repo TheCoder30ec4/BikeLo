@@ -12,11 +12,11 @@ export default function Home() {
     <>
       <Hero />
       <BrandMarquee />
+      <HowItWorks />
       <BuySellSection />
       <PremiumServices />
       <PopularBikes />
       <BrowseByStyle />
-      <HowItWorks />
       <ClosingCta />
     </>
   );

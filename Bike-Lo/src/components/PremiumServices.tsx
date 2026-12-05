@@ -14,7 +14,7 @@ const services = [
 export default function PremiumServices() {
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+      <div className="container mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
         <Reveal>
           <h2 className="text-4xl text-brand-ink sm:text-5xl lg:text-6xl">One place for the whole deal</h2>
           <p className="mt-4 max-w-sm text-base text-(--ink-muted) sm:text-lg">

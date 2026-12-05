@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "@/components/brand/Logo";
+import OfficeCard from "@/components/OfficeCard";
 
 const groups = [
   {
@@ -13,8 +14,8 @@ const groups = [
   {
     title: "Care",
     links: [
-      { label: "Bike service", to: "/service" },
       { label: "Spare parts", to: "/parts" },
+      { label: "Bike service", to: "/service" },
     ],
   },
   {
@@ -41,6 +42,7 @@ export default function Footer() {
           <p className="max-w-xs text-sm text-ink-muted">
             True Price. Right Ride. Pre owned 2 wheelers, bought and sold at a price you can check.
           </p>
+          <OfficeCard className="max-w-xs" />
         </div>
         {groups.map((g) => (
           <nav key={g.title} aria-label={g.title}>
