@@ -60,8 +60,8 @@ function RouteFallback() {
 
 function App() {
   const location = useLocation();
-  const hideFooterRoutes = ['/login', '/signup'];
-  const shouldShowFooter = !hideFooterRoutes.includes(location.pathname);
+  const p = location.pathname;
+  const shouldShowFooter = !['/login', '/signup'].includes(p) && !p.startsWith('/buy/') && !p.startsWith('/parts/');
 
   useEffect(() => {
     document.title = titleFor(location.pathname)
