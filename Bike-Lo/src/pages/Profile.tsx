@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
-import { meApi } from '@/services/authService';
+import { deleteMyAccountApi, meApi } from '@/services/authService';
 import type { UserResponse } from '@/types/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Dialog } from '@/components/ui/dialog';
 import { LogOut, User, Mail, Shield, Phone } from 'lucide-react';
 
 export default function Profile() {
@@ -14,6 +16,9 @@ export default function Profile() {
   const [profile, setProfile] = useState<UserResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -38,6 +43,26 @@ export default function Profile() {
 
   const handleLogout = async () => {
     await logout();
+    navigate('/');
+  };
+
+  const closeConfirm = (open: boolean) => {
+    if (deleting) return;
+    setConfirmOpen(open);
+    if (!open) setConfirmText('');
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await deleteMyAccountApi();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete your account.');
+      setDeleting(false);
+      return;
+    }
+    await logout();
+    toast.success('Your account has been deleted.');
     navigate('/');
   };
 
@@ -230,9 +255,56 @@ export default function Profile() {
                 </Button>
               </div>
             </div>
+
+            {/* Danger Zone */}
+            <section id="danger-zone" aria-labelledby="danger-zone-title" className="scroll-mt-24 pt-6 border-t border-border">
+              <div className="rounded-lg border-2 border-brand-red p-5">
+                <h3 id="danger-zone-title" className="text-xl font-bold text-brand-red-deep mb-2" style={{ fontFamily: "var(--font-display)" }}>
+                  Danger Zone
+                </h3>
+                <p className="text-sm text-brand-charcoal mb-4">
+                  Deleting your account is permanent and cannot be undone. Read the{' '}
+                  <Link to="/account-deletion" className="font-medium underline underline-offset-4 hover:text-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red">
+                    account deletion policy
+                  </Link>{' '}
+                  to see what is removed and what we may retain.
+                </p>
+                <Button className="bg-brand-red text-white hover:bg-brand-red-deep" onClick={() => setConfirmOpen(true)}>
+                  Delete account
+                </Button>
+              </div>
+            </section>
           </div>
         </div>
       </div>
+      <Dialog open={confirmOpen} onOpenChange={closeConfirm} title="Delete your account?">
+        <p className="text-sm text-ink-muted">
+          This permanently deletes your profile, login and active listings. This cannot be undone. Type{' '}
+          <span className="font-bold text-brand-ink">DELETE</span> to confirm.
+        </p>
+        <Label htmlFor="confirm-delete" className="mt-4 block">
+          Type DELETE to confirm
+        </Label>
+        <Input
+          id="confirm-delete"
+          value={confirmText}
+          onChange={(e) => setConfirmText(e.target.value)}
+          autoComplete="off"
+          className="mt-2"
+        />
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="outline" onClick={() => closeConfirm(false)} disabled={deleting}>
+            Cancel
+          </Button>
+          <Button
+            className="bg-brand-red text-white hover:bg-brand-red-deep"
+            disabled={confirmText !== 'DELETE' || deleting}
+            onClick={handleDeleteAccount}
+          >
+            {deleting ? 'Deleting...' : 'Delete my account'}
+          </Button>
+        </div>
+      </Dialog>
     </div>
   );
 }
