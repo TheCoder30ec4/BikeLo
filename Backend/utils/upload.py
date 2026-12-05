@@ -129,6 +129,9 @@ def save_sell_bike_document(file: UploadFile | None, sell_bike_id: int, kind: st
     """Store under UPLOAD_DIR/sell_bikes (never mounted). Returns the protected API path."""
     if not file or not file.filename:
         return None
+    # A reused id (e.g. after a DB reset) must not serve an older file of the same kind.
+    while (stale := find_sell_bike_document(sell_bike_id, kind)) is not None:
+        stale.unlink()
     _save(file, "sell_bikes", sell_bike_id, SELL_BIKE_DOC_PREFIX[kind], DOC_TYPES)
     return f"/sell-bikes/{sell_bike_id}/documents/{kind}"
 

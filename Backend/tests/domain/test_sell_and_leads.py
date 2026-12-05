@@ -255,3 +255,17 @@ def test_insurance_new_invoice_attachment(client, make_user, auth_headers, outbo
     assert co["Subject"].endswith("(New)")
     (att,) = list(co.iter_attachments())
     assert att.get_filename() == "invoice.png" and att.get_content_type() == "image/png"
+
+
+def test_saving_document_replaces_stale_file_for_reused_id():
+    import io
+
+    from fastapi import UploadFile
+
+    from utils.upload import find_sell_bike_document, save_sell_bike_document
+
+    save_sell_bike_document(UploadFile(io.BytesIO(JPEG), filename="old.jpg"), 987654, "rc_card")
+    save_sell_bike_document(UploadFile(io.BytesIO(PDF), filename="new.pdf"), 987654, "rc_card")
+    path = find_sell_bike_document(987654, "rc_card")
+    assert path is not None and path.suffix == ".pdf"
+    assert len([n for n in path.parent.iterdir() if n.name.startswith(path.name[:3])]) == 1
