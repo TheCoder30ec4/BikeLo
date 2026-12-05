@@ -3,6 +3,7 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formataddr
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 from string import Template
@@ -22,11 +23,15 @@ class MailError(Exception):
 def render(template: str, /, **ctx: str) -> tuple[str, str]:
     """Render templates/<template>.txt and .html. Values are HTML-escaped in the HTML part only."""
     text = Template((TEMPLATE_DIR / f"{template}.txt").read_text(encoding="utf-8"))
-    html = Template((TEMPLATE_DIR / f"{template}.html").read_text(encoding="utf-8"))
-    return (
-        text.safe_substitute({k: str(v) for k, v in ctx.items()}),
-        html.safe_substitute({k: escape(str(v)) for k, v in ctx.items()}),
-    )
+    body = Template((TEMPLATE_DIR / f"{template}.html").read_text(encoding="utf-8"))
+    layout = Template((TEMPLATE_DIR / "layout.html").read_text(encoding="utf-8"))
+    html = layout.safe_substitute(content=body.safe_substitute({k: escape(str(v)) for k, v in ctx.items()}))
+    return text.safe_substitute({k: str(v) for k, v in ctx.items()}), html
+
+
+@lru_cache(maxsize=1)
+def _logo() -> bytes:
+    return (TEMPLATE_DIR / "logo.png").read_bytes()
 
 
 def _build(to: str, subject: str, text: str, html: str, reply_to: str | None) -> EmailMessage:
@@ -39,6 +44,7 @@ def _build(to: str, subject: str, text: str, html: str, reply_to: str | None) ->
         msg["Reply-To"] = reply_to
     msg.set_content(text)
     msg.add_alternative(html, subtype="html")
+    msg.get_body(("html",)).add_related(_logo(), "image", "png", cid="<logo>", disposition="inline", filename="logo.png")
     return msg
 
 
@@ -76,3 +82,26 @@ def send_mail(to: str, subject: str, text: str, html: str, reply_to: str | None 
 def send_otp(to: str, code: str, purpose: str) -> None:
     text, html = render("otp", code=code, heading=_OTP_HEADING[purpose])
     send_mail(to, f"Your 2TruePrice {purpose} code", text, html)
+
+
+def send_mail_background(to: str, subject: str, text: str, html: str, reply_to: str | None = None) -> None:
+    """For BackgroundTasks: never raises. Logs failure type only (no addresses/PII)."""
+    try:
+        send_mail(to, subject, text, html, reply_to)
+    except Exception as e:  # noqa: BLE001 - a background task must not crash the worker
+        logger.warning("Background mail failed (%s): %s", subject.split(":")[0][:40], e if isinstance(e, MailError) else type(e).__name__)
+
+
+def queue_sell_mails(background, user, kind: str, details: dict) -> None:
+    """Queue company notification + user confirmation for a saved sell submission."""
+    if not settings.COMPANY_LEAD_INBOX:
+        logger.warning("Sell submission saved but COMPANY_LEAD_INBOX is unset: no mail queued")
+        return
+    lines = "\n".join(f"{k}: {v}" for k, v in details.items())
+    ctx = {"kind": kind, "name": user.name, "email": user.email, "phone": user.phone, "details": lines}
+    text, html = render("sell_notification", **ctx)
+    background.add_task(
+        send_mail_background, settings.COMPANY_LEAD_INBOX, f"New sell submission: {kind}", text, html, user.email
+    )
+    text, html = render("sell_confirmation", **ctx)
+    background.add_task(send_mail_background, user.email, "We received your bike - 2TruePrice", text, html)

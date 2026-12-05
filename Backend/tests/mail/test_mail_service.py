@@ -9,7 +9,7 @@ from services.mail_service import MailError
 
 
 def test_render_escapes_html_only():
-    text, html = mail_service.render("lead", bike="b", name="<script>x</script>", phone="1", email="e", message="a&b")
+    text, html = mail_service.render("lead", item="b", name="<script>x</script>", phone="1", email="e", message="a&b")
     assert "<script>" in text
     assert "<script>" not in html and "&lt;script&gt;" in html and "a&amp;b" in html
     assert "2TruePrice" in text and "2TruePrice" in html
