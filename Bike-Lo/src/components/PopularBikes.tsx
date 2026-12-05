@@ -35,7 +35,7 @@ export default function PopularBikes() {
 
   return (
     <section className="px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-      <div className="mx-auto max-w-6xl">
+      <div className="container mx-auto max-w-7xl">
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-4xl text-brand-ink sm:text-5xl lg:text-6xl">Fresh on the lot</h2>
           <Link
