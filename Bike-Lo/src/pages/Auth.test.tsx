@@ -4,9 +4,12 @@ import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import Auth from "./Auth";
 
 const signup = vi.hoisted(() => vi.fn());
+const login = vi.hoisted(() => vi.fn());
+const resendOtpApi = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-auth", () => ({
-  useAuth: () => ({ login: vi.fn(), signup }),
+  useAuth: () => ({ login, signup }),
 }));
+vi.mock("@/services/authService", () => ({ resendOtpApi }));
 
 function Where() {
   const loc = useLocation();
@@ -47,5 +50,27 @@ describe("signup", () => {
     );
     fireEvent.submit(screen.getByLabelText("Full Name").closest("form")!);
     expect(await screen.findByText("Full name is required")).toBeDefined();
+  });
+});
+
+describe("login of an unverified account", () => {
+  it("sends a fresh code, then opens /verify-otp", async () => {
+    login.mockRejectedValue(new Error("User not verified"));
+    resendOtpApi.mockResolvedValue({ message: "sent" });
+    render(
+      <MemoryRouter initialEntries={["/login"]}>
+        <Routes>
+          <Route path="/login" element={<Auth />} />
+          <Route path="/verify-otp" element={<Where />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.change(document.getElementById("login-email")!, { target: { value: "old@example.com" } });
+    fireEvent.change(document.getElementById("login-password")!, { target: { value: "password123" } });
+    fireEvent.submit(document.getElementById("login-email")!.closest("form")!);
+
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/verify-otp?email=old%40example.com"));
+    expect(resendOtpApi).toHaveBeenCalledWith("old@example.com");
   });
 });
