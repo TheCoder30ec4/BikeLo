@@ -8,6 +8,7 @@ import { BookingDialog } from "@/components/detail/BookingDialog";
 import { Gallery } from "@/components/detail/Gallery";
 import { SpecGrid } from "@/components/detail/SpecGrid";
 import { ArrowLeft, Shield, Gauge, Calendar, CheckCircle2 } from "lucide-react";
+import { formatRupees } from "@/lib/price";
 
 const ordinal = (n: number) => (n === 1 ? "1st owner" : n === 2 ? "2nd owner" : n === 3 ? "3rd owner" : `${n}th owner`);
 
@@ -132,7 +133,7 @@ export default function BikeDetails() {
               {bike.year}, {ownership}
             </p>
             <p className="mt-3 text-4xl font-bold text-brand-red" style={{ fontFamily: "var(--font-display)" }}>
-              ₹ {bike.price.toLocaleString("en-IN")}
+              {formatRupees(Number(bike.price))}
               {bike.is_new && <span className="ml-2 text-sm font-medium text-ink-muted">(Ex-showroom)</span>}
             </p>
           </div>

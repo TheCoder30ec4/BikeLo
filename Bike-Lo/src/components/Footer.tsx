@@ -46,11 +46,7 @@ const columns: { title: string; links: FooterLink[] }[][] = [
   ],
 ];
 
-const locations = [
-  "2rueprice.com Hub (Old Alwal)",
-  "SSV Multibrand Hub",
-  "GearUp VOC Hub",
-];
+const locations = ["2rueprice.com Hub, Kapra (ECIL), Hyderabad"];
 
 const focus =
   "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
@@ -160,7 +156,7 @@ export default function Footer() {
 
       <div className="border-t border-white/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-sm sm:px-6 md:flex-row md:items-center md:gap-6">
-          <h2 className="font-bold text-white">Our locations</h2>
+          <h2 className="font-bold text-white">Our store</h2>
           <ul className="flex flex-col gap-2 text-white/85 md:flex-row md:gap-0">
             {locations.map((l) => (
               <li
