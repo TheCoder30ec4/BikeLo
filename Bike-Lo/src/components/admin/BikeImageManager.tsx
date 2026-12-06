@@ -52,7 +52,7 @@ export function BikeImageManager({ bike, onChange }: { bike: BikeResponse; onCha
       <ul className="grid grid-cols-3 gap-2">
         {images.map((img, i) => (
           <li key={img.id} className="relative overflow-hidden rounded-lg border border-line">
-            <img src={bikeImageUrl(img.url)} alt={`Photo ${i + 1}`} width={160} height={120} className="aspect-[4/3] w-full object-cover" />
+            <img src={bikeImageUrl(img.url)} alt={`Photo ${i + 1}`} width={160} height={120} className="aspect-[4/3] w-full bg-surface-2 object-contain" />
             {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-ink px-1.5 py-0.5 text-xs font-semibold text-white">Cover</span>}
             <button
               type="button"

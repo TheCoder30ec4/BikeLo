@@ -17,7 +17,7 @@ export function Gallery({ images, alt, badge, children }: GalleryProps) {
     <div data-testid="gallery" className="flex min-h-0 flex-col gap-3">
       <div className="relative min-h-0 w-full overflow-hidden rounded-2xl border border-line bg-surface-2 aspect-[4/3] lg:aspect-auto lg:h-[min(52dvh,34rem)]">
         {main ? (
-          <img src={main} alt={alt} width={960} height={720} decoding="async" className="h-full w-full object-cover" />
+          <img src={main} alt={alt} width={960} height={720} decoding="async" className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-ink-muted">No photo yet</div>
         )}
@@ -39,7 +39,7 @@ export function Gallery({ images, alt, badge, children }: GalleryProps) {
                   main === src ? "border-brand-red" : "border-line hover:border-brand-ink"
                 }`}
               >
-                <img src={src} alt="" width={240} height={180} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={src} alt="" width={240} height={180} loading="lazy" decoding="async" className="h-full w-full object-contain" />
               </button>
             </li>
           ))}
