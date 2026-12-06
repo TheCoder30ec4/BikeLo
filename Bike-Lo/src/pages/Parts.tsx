@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { formatRupees } from "@/lib/price";
 import { Link } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
@@ -119,7 +120,7 @@ function PartCard({ part }: { part: SparePartResponse }) {
         )}
         <div className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-3 py-1.5 shadow-sm">
           <span className="text-lg font-bold text-brand-ink" style={{ fontFamily: "var(--font-display)" }}>
-            {rupees(Number(part.price))}
+            {formatRupees(Number(part.price))}
           </span>
         </div>
       </div>

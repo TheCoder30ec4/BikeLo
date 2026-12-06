@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Reveal from "@/components/landing/Reveal";
 import { getBikes, mapBikeResponseToBike } from "@/services/bikeService";
 import type { Bike } from "@/types/bike";
+import { formatLakhs } from "@/lib/price";
 
 const SHOWN = 3;
 
@@ -120,7 +121,7 @@ export default function PopularBikes() {
                           {bike.year}, {bike.kmsDriven.toLocaleString("en-IN")} km
                         </p>
                         <p className="mt-3 font-display text-3xl font-extrabold italic text-brand-ink">
-                          ₹ {bike.price.toFixed(2)} L
+                          {formatLakhs(bike.price)}
                         </p>
                       </div>
                     </Link>

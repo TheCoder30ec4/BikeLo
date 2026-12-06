@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatRupees } from "@/lib/price";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
@@ -18,7 +19,6 @@ import type { SparePartResponse } from "@/types/api";
 
 const MAX_IMAGES = 5;
 const MAX_BYTES = 5 * 1024 * 1024;
-const rupees = (n: number) => `₹ ${Number(n).toLocaleString("en-IN")}`;
 
 function PartEditSheet({
   part,
@@ -314,7 +314,7 @@ export default function PartDetails() {
               {part.name}
             </h1>
             <p className="mt-3 text-4xl font-bold text-brand-red" style={{ fontFamily: "var(--font-display)" }}>
-              {rupees(part.price)}
+              {formatRupees(Number(part.price))}
             </p>
           </div>
 

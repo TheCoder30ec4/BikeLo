@@ -1,8 +1,10 @@
 type Props = { size?: "compact" | "large"; className?: string };
 
-const MAPS_URL = "https://maps.app.goo.gl/7ewhhbWd1juBdFNN7";
-// ponycave: short link did not resolve from the build host; set OFFICE_COORDS ("lat,lng") to enable the embed.
-const OFFICE_COORDS: string | null = null;
+const MAPS_URL =
+  "https://www.google.com/maps/place/2RUEPRICE.COM/@17.4859886,78.5573884,17z/data=!3m1!4b1!4m6!3m5!1s0x3bcb9baef42820af:0x9f37e7b3be06bf0f!8m2!3d17.4859886!4d78.5599633!16s%2Fg%2F11p1ypr1j1";
+const OFFICE_COORDS = "17.4859886,78.5599633";
+// ponycave: street line from the map pin (OpenStreetMap reverse lookup); swap for the Google listing's text if it differs.
+const ADDRESS = ["2RUEPRICE.COM", "Yellareddyguda Road, Arun Nagar, Kapra", "Hyderabad, Telangana 500062"];
 
 const link =
   "rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red";
@@ -14,19 +16,24 @@ export default function OfficeCard({ size = "compact", className = "" }: Props) 
       aria-label="Our office"
       className={`overflow-hidden rounded-xl border border-line bg-white text-brand-ink ${className}`}
     >
-      {OFFICE_COORDS && (
-        <iframe
-          title="2TruePrice office location"
-          src={`https://www.google.com/maps?q=${OFFICE_COORDS}&output=embed`}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          width="600"
-          height={large ? 360 : 180}
-          className={`block w-full border-0 ${large ? "h-72 sm:h-90" : "h-40"}`}
+      <iframe
+        title="2rueprice.com store location on Google Maps"
+        src={`https://www.google.com/maps?q=${OFFICE_COORDS}&z=16&output=embed`}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        width="600"
+        height={large ? 360 : 180}
+        className={`block w-full border-0 ${large ? "h-72 sm:h-90" : "h-40"}`}
         />
-      )}
       <div className={`space-y-2 ${large ? "p-6 text-base" : "p-4 text-sm"}`}>
-        <h2 className={`${large ? "text-2xl" : "text-lg"} text-brand-ink`}>Visit our office</h2>
+        <h2 className={`${large ? "text-2xl" : "text-lg"} text-brand-ink`}>Visit our store</h2>
+        <address className="not-italic text-ink-muted">
+          {ADDRESS.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </address>
         <p>
           <a className={`text-brand-ink ${link}`} href="mailto:sales@2rueprice.com">
             sales@2rueprice.com
