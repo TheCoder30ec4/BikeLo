@@ -38,3 +38,8 @@ test('footer office card', async ({ page }) => {
   await expect(footer.getByRole('link', { name: '+91 9177877996' }).first()).toHaveAttribute('href', 'tel:+919177877996')
   await expect(footer.getByRole('link', { name: 'Open in Google Maps' })).toHaveAttribute('target', '_blank')
 })
+
+test('services list links Spare parts to /parts', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /Spare parts.*Shop parts/ })).toHaveAttribute('href', '/parts')
+})

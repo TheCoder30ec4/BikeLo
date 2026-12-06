@@ -26,7 +26,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
             height={480}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="h-full w-full object-contain"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-surface-2">
