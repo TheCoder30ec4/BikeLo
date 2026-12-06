@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { Bike } from "@/types/bike";
+import { formatLakhs } from "@/lib/price";
 
 interface BikeCardProps {
   bike: Bike;
@@ -10,7 +11,6 @@ interface BikeCardProps {
 }
 
 export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeCardProps) {
-  const formatPrice = (price: number) => `₹ ${price.toFixed(2)} L`;
 
   const formatKms = (kms: number) =>
     kms >= 1000 ? `${(kms / 1000).toFixed(1)}k km` : `${kms} km`;
@@ -57,7 +57,7 @@ export default function BikeCard({ bike, isWishlisted, onWishlistToggle }: BikeC
 
         <div className="absolute bottom-3 right-3 rounded-lg bg-white/95 px-3 py-1.5 shadow-sm">
           <span className="text-lg font-bold text-brand-ink" style={{ fontFamily: "var(--font-display)" }}>
-            {formatPrice(bike.price)}
+            {formatLakhs(bike.price)}
           </span>
         </div>
       </div>
