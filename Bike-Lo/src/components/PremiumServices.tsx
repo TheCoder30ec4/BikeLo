@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
 import Reveal from "@/components/landing/Reveal";
-import { BikeIcon, CoinIcon, ShieldIcon, SwapIcon, TagIcon } from "@/components/landing/icons";
+import { BikeIcon, CoinIcon, ShieldIcon, SwapIcon, TagIcon, WrenchIcon } from "@/components/landing/icons";
 
 // Exchange and finance have no pages yet; they route to /sell and /about until they do.
 const services = [
   { Icon: BikeIcon, title: "Buy", body: "Inspected bikes with an engine warranty.", cta: "Browse bikes", to: "/bikes" },
   { Icon: TagIcon, title: "Sell", body: "Send your bike's details and get an offer.", cta: "Sell my bike", to: "/sell" },
+  { Icon: WrenchIcon, title: "Spare parts", body: "Parts, lubricants and accessories for your bike.", cta: "Shop parts", to: "/parts" },
   { Icon: SwapIcon, title: "Exchange", body: "Trade in your current bike against the one you want.", cta: "Start an exchange", to: "/sell" },
   { Icon: CoinIcon, title: "Refinance", body: "Finance a purchase, or refinance a bike you already own.", cta: "Ask about finance", to: "/about" },
   { Icon: ShieldIcon, title: "Insurance", body: "Cover for two-wheelers and four-wheelers.", cta: "Get insured", to: "/insurance" },
@@ -18,7 +19,7 @@ export default function PremiumServices() {
         <Reveal>
           <h2 className="text-4xl text-brand-ink sm:text-5xl lg:text-6xl">One place for the whole deal</h2>
           <p className="mt-4 max-w-sm text-base text-(--ink-muted) sm:text-lg">
-            Buying, selling, trading in, financing and insuring a two-wheeler, handled by the same team.
+            Buying, selling, spare parts, trading in, financing and insuring a two-wheeler, handled by the same team.
           </p>
         </Reveal>
 
