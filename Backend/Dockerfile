@@ -18,7 +18,7 @@ COPY . .
 RUN uv sync --frozen --no-dev
 
 # ---- runtime ----
-FROM python:3.12-slim-bookworm
+FROM python:3.13-slim-bookworm
 
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1
