@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
@@ -27,9 +27,12 @@ export default function Auth() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
+  // Follow /login <-> /signup navigation (back button, navbar links).
+  const [lastPath, setLastPath] = useState(location.pathname);
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname);
     setIsSignUp(location.pathname === '/signup');
-  }, [location.pathname]);
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
