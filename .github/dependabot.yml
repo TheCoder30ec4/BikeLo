@@ -6,6 +6,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # 2.1 makes postgresql:// mean psycopg 3; we ship psycopg2 URLs. Upgrade by hand.
+      - dependency-name: sqlalchemy
+        versions: [">=2.1"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -15,6 +19,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # typescript-eslint does not accept TypeScript 7 as a peer yet.
+      - dependency-name: typescript
+        versions: [">=7"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -33,6 +41,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 2
+    ignore:
+      # Stay on 3.12, the version CI tests and .python-version pins.
+      - dependency-name: python
+        versions: [">=3.13"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]

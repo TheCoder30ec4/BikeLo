@@ -17,14 +17,18 @@ export default function AdminInsurance() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    setLoading(true);
-    setError(null);
     listSellBikes(PAGE, offset, ctrl.signal)
       .then((r) => { setRows(r.items); setTotal(r.total); })
       .catch((err) => { if (!ctrl.signal.aborted) setError(err instanceof Error ? err.message : "Could not load requests."); })
       .finally(() => { if (!ctrl.signal.aborted) setLoading(false); });
     return () => ctrl.abort();
   }, [offset]);
+
+  const goTo = (next: number) => {
+    setLoading(true);
+    setError(null);
+    setOffset(next);
+  };
 
   const openDoc = async (r: SellBikeResponse) => {
     const kind = r.invoice_url ? "invoice" : "rc_card";
@@ -96,9 +100,9 @@ export default function AdminInsurance() {
               </table>
             </div>
             <nav aria-label="Pagination" className="mt-4 flex items-center justify-between">
-              <Button variant="outline" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</Button>
+              <Button variant="outline" disabled={offset === 0} onClick={() => goTo(Math.max(0, offset - PAGE))}>Previous</Button>
               <span className="text-sm text-ink-muted">{offset + 1}-{offset + rows.length} of {total}</span>
-              <Button variant="outline" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>Next</Button>
+              <Button variant="outline" disabled={offset + PAGE >= total} onClick={() => goTo(offset + PAGE)}>Next</Button>
             </nav>
           </>
         )}
